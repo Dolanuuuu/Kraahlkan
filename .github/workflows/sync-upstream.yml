@@ -1,0 +1,47 @@
+name: Sync fork with upstream
+
+# Met à jour automatiquement ce fork avec le dépôt d'origine, tous les jours.
+# Lancement manuel possible : onglet Actions > "Sync fork with upstream" > Run workflow.
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # tous les jours vers 5h/6h (heure de Paris)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream into the default branch
+        env:
+          # Facultatif : ajoute un secret SYNC_TOKEN (PAT avec les droits "repo" + "workflow")
+          # si l'original modifie ses fichiers .github/workflows — sinon le jeton par défaut suffit.
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          echo "Sync de $REPO ($BRANCH) avec l'upstream..."
+          if out=$(gh api -X POST "repos/$REPO/merge-upstream" -f branch="$BRANCH" 2>&1); then
+            echo "$out"
+            echo "### ✅ $REPO synchronisé" >> "$GITHUB_STEP_SUMMARY"
+            echo "$out" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Sync impossible : $out"
+            {
+              echo "### ❌ Sync impossible pour $REPO"
+              echo '```'
+              echo "$out"
+              echo '```'
+              echo "- **409 / conflit** : tes modifs entrent en conflit avec l'original, merge à résoudre à la main."
+              echo "- **workflow permission** : l'original a modifié ses workflows, ajoute le secret SYNC_TOKEN."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
