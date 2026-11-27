@@ -5,6 +5,15 @@ import { useForm } from "react-hook-form";
 import { HiMiniArrowTopRightOnSquare } from "react-icons/hi2";
 import { z } from "zod";
 
+import {
+  useDisconnectGitHub,
+  useDisconnectIntegration,
+  useGetGitHubStatus,
+  useGetIntegrationAuthorizationUrl,
+  useGetIntegrationProviders,
+  useSaveGitHubToken,
+} from "@kan/api-client/hooks";
+
 import Button from "~/components/Button";
 import FeedbackModal from "~/components/FeedbackModal";
 import Input from "~/components/Input";
@@ -13,7 +22,7 @@ import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
+import { SettingsRow } from "./components/SettingsRow";
 
 const githubTokenSchema = z.object({
   token: z.string().min(1, { message: t`Token is required` }),
@@ -41,23 +50,26 @@ export default function IntegrationsSettings() {
     data: integrations,
     refetch: refetchIntegrations,
     isLoading: integrationsLoading,
-  } = api.integration.providers.useQuery();
+  } = useGetIntegrationProviders({ query: { select: (res) => res.data } });
 
   const { data: trelloUrl, refetch: refetchTrelloUrl } =
-    api.integration.getAuthorizationUrl.useQuery(
+    useGetIntegrationAuthorizationUrl(
       { provider: "trello" },
       {
-        enabled:
-          !integrationsLoading &&
-          !integrations?.some(
-            (integration) => integration.provider === "trello",
-          ),
-        refetchOnWindowFocus: true,
+        query: {
+          enabled:
+            !integrationsLoading &&
+            !integrations?.some(
+              (integration) => integration.provider === "trello",
+            ),
+          refetchOnWindowFocus: true,
+          select: (res) => res.data,
+        },
       },
     );
 
   const { data: githubStatus, refetch: refetchGithubStatus } =
-    api.integration.getGitHubStatus.useQuery();
+    useGetGitHubStatus({ query: { select: (res) => res.data } });
 
   useEffect(() => {
     const handleFocus = () => {
@@ -70,8 +82,8 @@ export default function IntegrationsSettings() {
     };
   }, [refetchIntegrations, refetchGithubStatus]);
 
-  const { mutateAsync: disconnectTrello } =
-    api.integration.disconnect.useMutation({
+  const { mutateAsync: disconnectTrello } = useDisconnectIntegration({
+    mutation: {
       onSuccess: () => {
         void refetchIntegrations();
         void refetchTrelloUrl();
@@ -88,34 +100,37 @@ export default function IntegrationsSettings() {
           icon: "error",
         });
       },
-    });
+    },
+  });
 
   const { mutateAsync: saveGithubToken, isPending: isSavingGithubToken } =
-    api.integration.saveGitHubToken.useMutation({
-      onSuccess: () => {
-        void refetchGithubStatus();
-        reset();
-        showPopup({
-          header: t`GitHub connected`,
-          message: t`Your GitHub account has been connected.`,
-          icon: "success",
-        });
-      },
-      onError: () => {
-        showPopup({
-          header: t`Error connecting GitHub`,
-          message: t`An error occurred while connecting your GitHub account.`,
-          icon: "error",
-        });
+    useSaveGitHubToken({
+      mutation: {
+        onSuccess: () => {
+          void refetchGithubStatus();
+          reset();
+          showPopup({
+            header: t`GitHub connected`,
+            message: t`Your GitHub account has been connected.`,
+            icon: "success",
+          });
+        },
+        onError: () => {
+          showPopup({
+            header: t`Error connecting GitHub`,
+            message: t`An error occurred while connecting your GitHub account.`,
+            icon: "error",
+          });
+        },
       },
     });
 
   const onSubmitGithubToken = (data: GitHubTokenFormValues) => {
-    void saveGithubToken({ token: data.token });
+    void saveGithubToken({ data: { token: data.token } });
   };
 
-  const { mutateAsync: disconnectGithub } =
-    api.integration.disconnectGitHub.useMutation({
+  const { mutateAsync: disconnectGithub } = useDisconnectGitHub({
+    mutation: {
       onSuccess: () => {
         void refetchGithubStatus();
         showPopup({
@@ -131,79 +146,88 @@ export default function IntegrationsSettings() {
           icon: "error",
         });
       },
-    });
+    },
+  });
+
+  const isTrelloConnected = integrations?.some(
+    (integration) => integration.provider === "trello",
+  );
 
   return (
     <>
       <PageHead title={t`Settings | Integrations`} />
 
-      <div className="mb-8 border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Trello`}
-        </h2>
-        {!integrations?.some(
-          (integration) => integration.provider === "trello",
-        ) && trelloUrl ? (
-          <>
-            <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-              {t`Connect your Trello account to import boards.`}
-            </p>
-            <Button
-              variant="primary"
-              iconRight={<HiMiniArrowTopRightOnSquare />}
-              onClick={() =>
-                window.open(
-                  trelloUrl.url,
-                  "trello_auth",
-                  "height=800,width=600",
-                )
-              }
-            >
-              {t`Connect Trello`}
-            </Button>
-          </>
-        ) : (
-          integrations?.some(
-            (integration) => integration.provider === "trello",
-          ) && (
-            <>
-              <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-                {t`Your Trello account is connected.`}
-              </p>
+      <div className="mb-8 divide-y divide-light-300 dark:divide-dark-200">
+        <div className="py-3">
+          <SettingsRow
+            title={t`Trello`}
+            description={
+              isTrelloConnected
+                ? t`Your Trello account is connected.`
+                : trelloUrl
+                  ? t`Connect your Trello account to import boards.`
+                  : undefined
+            }
+          >
+            {isTrelloConnected ? (
               <Button
+                size="sm"
                 variant="secondary"
-                onClick={() => disconnectTrello({ provider: "trello" })}
+                onClick={() =>
+                  disconnectTrello({ data: { provider: "trello" } })
+                }
               >
                 {t`Disconnect Trello`}
               </Button>
-            </>
-          )
-        )}
-      </div>
-
-      <div className="mb-8 border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`GitHub`}
-        </h2>
-        {!githubStatus?.connected ? (
-          <>
-            <p className="mb-4 text-sm text-neutral-500 dark:text-dark-900">
-              {t`Connect your GitHub account to import projects.`}
-            </p>
-            <form
-              onSubmit={handleSubmit(onSubmitGithubToken)}
-              className="flex gap-2"
-            >
-              <div className="mb-4 flex w-full max-w-[325px] items-center gap-2">
+            ) : trelloUrl ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                iconRight={<HiMiniArrowTopRightOnSquare />}
+                onClick={() =>
+                  window.open(
+                    trelloUrl.url,
+                    "trello_auth",
+                    "height=800,width=600",
+                  )
+                }
+              >
+                {t`Connect Trello`}
+              </Button>
+            ) : null}
+          </SettingsRow>
+        </div>
+        <div className="py-3">
+          <SettingsRow
+            stacked={!githubStatus?.connected}
+            title={t`GitHub`}
+            description={
+              githubStatus?.connected
+                ? t`Your GitHub account is connected.`
+                : t`Connect your GitHub account to import projects.`
+            }
+          >
+            {githubStatus?.connected ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => disconnectGithub()}
+              >
+                {t`Disconnect GitHub`}
+              </Button>
+            ) : (
+              <form
+                onSubmit={handleSubmit(onSubmitGithubToken)}
+                className="flex w-full items-start gap-2 sm:w-[420px]"
+              >
                 <Input
                   type="password"
                   placeholder="Personal Access Token"
                   {...register("token")}
                   errorMessage={errors.token?.message}
                 />
-              </div>
-              <div>
                 <Button
+                  size="sm"
                   variant="secondary"
                   type="submit"
                   disabled={!isDirty || isSavingGithubToken}
@@ -211,19 +235,10 @@ export default function IntegrationsSettings() {
                 >
                   {t`Connect GitHub`}
                 </Button>
-              </div>
-            </form>
-          </>
-        ) : (
-          <>
-            <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-              {t`Your GitHub account is connected.`}
-            </p>
-            <Button variant="secondary" onClick={() => disconnectGithub()}>
-              {t`Disconnect GitHub`}
-            </Button>
-          </>
-        )}
+              </form>
+            )}
+          </SettingsRow>
+        </div>
       </div>
 
       {/* Global modals */}

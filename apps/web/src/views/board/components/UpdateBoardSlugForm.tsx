@@ -1,17 +1,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { t } from "@lingui/core/macro";
-import { env } from "next-runtime-env";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { HiCheck, HiXMark } from "react-icons/hi2";
 import { z } from "zod";
+
+import {
+  useCheckBoardSlugAvailability,
+  useUpdateBoard,
+} from "@kan/api-client/hooks";
+import { env } from "@kan/shared/env";
 
 import Button from "~/components/Button";
 import Input from "~/components/Input";
 import { useDebounce } from "~/hooks/useDebounce";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
+import { useBoardCache } from "~/utils/boardCache";
 
 interface QueryParams {
   boardPublicId: string;
@@ -33,13 +38,13 @@ export function UpdateBoardSlugForm({
 }) {
   const { closeModal } = useModal();
   const { showPopup } = usePopup();
-  const utils = api.useUtils();
+  const boardCache = useBoardCache();
 
   const schema = z.object({
     slug: z
       .string()
-      .min(3, {
-        message: t`Board URL must be at least 3 characters long`,
+      .min(1, {
+        message: t`Board URL is required`,
       })
       .max(60, { message: t`Board URL cannot exceed 60 characters` })
       .regex(/^(?![-]+$)[a-zA-Z0-9-]+$/, {
@@ -66,27 +71,30 @@ export function UpdateBoardSlugForm({
 
   const [debouncedSlug] = useDebounce(slug, 500);
 
-  const updateBoardSlug = api.board.update.useMutation({
-    onError: () => {
-      showPopup({
-        header: t`Unable to update board URL`,
-        message: t`Please try again later, or contact customer support.`,
-        icon: "error",
-      });
-    },
-    onSettled: async () => {
-      closeModal();
-      await utils.board.byId.invalidate(queryParams);
+  const updateBoardSlug = useUpdateBoard({
+    mutation: {
+      onError: () => {
+        showPopup({
+          header: t`Unable to update board URL`,
+          message: t`Please try again later, or contact customer support.`,
+          icon: "error",
+        });
+      },
+      onSettled: async () => {
+        closeModal();
+        await boardCache.invalidate(queryParams.boardPublicId);
+      },
     },
   });
 
-  const checkBoardSlugAvailability = api.board.checkSlugAvailability.useQuery(
+  const checkBoardSlugAvailability = useCheckBoardSlugAvailability(
+    boardPublicId,
+    { boardSlug: debouncedSlug },
     {
-      boardSlug: debouncedSlug,
-      boardPublicId,
-    },
-    {
-      enabled: !!debouncedSlug && debouncedSlug !== boardSlug && !errors.slug,
+      query: {
+        enabled: !!debouncedSlug && debouncedSlug !== boardSlug && !errors.slug,
+        select: (res) => res.data,
+      },
     },
   );
 
@@ -102,28 +110,25 @@ export function UpdateBoardSlugForm({
     if (!isBoardSlugAvailable) return;
     if (isBoardSlugAvailable.isReserved) return;
 
-    updateBoardSlug.mutate({
-      slug: data.slug,
-      boardPublicId,
-    });
+    updateBoardSlug.mutate({ boardPublicId, data: { slug: data.slug } });
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="px-5 pt-5">
         <div className="flex w-full items-center justify-between pb-4">
-          <h2 className="text-sm font-bold text-neutral-900 dark:text-dark-1000">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-dark-1000">
             {t`Edit board URL`}
           </h2>
           <button
             type="button"
-            className="rounded p-1 hover:bg-light-200 focus:outline-none dark:hover:bg-dark-300"
+            className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
             onClick={(e) => {
               e.preventDefault();
               closeModal();
             }}
           >
-            <HiXMark size={18} className="text-light-900 dark:text-dark-900" />
+            <HiXMark size={16} className="text-light-900 dark:text-dark-900" />
           </button>
         </div>
 
@@ -152,9 +157,10 @@ export function UpdateBoardSlugForm({
           }
         />
       </div>
-      <div className="mt-12 flex items-center justify-end border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
+      <div className="mt-5 flex items-center justify-end border-t border-light-400 px-5 py-4 dark:border-dark-400">
         <div className="flex items-center gap-2">
           <Button
+            size="sm"
             variant="secondary"
             href="/settings/workspace"
             onClick={closeModal}
@@ -162,6 +168,7 @@ export function UpdateBoardSlugForm({
             {t`Edit workspace URL`}
           </Button>
           <Button
+            size="sm"
             type="submit"
             isLoading={updateBoardSlug.isPending}
             disabled={
@@ -169,7 +176,7 @@ export function UpdateBoardSlugForm({
               updateBoardSlug.isPending ||
               errors.slug?.message !== undefined ||
               isBoardSlugAvailable?.isReserved ||
-              checkBoardSlugAvailability.isLoading
+              checkBoardSlugAvailability.isPending
             }
           >
             {t`Update`}

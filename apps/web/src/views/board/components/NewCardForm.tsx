@@ -1,18 +1,21 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { HiOutlinePaperClip } from "react-icons/hi";
 import {
   HiOutlineBarsArrowDown,
   HiOutlineBarsArrowUp,
   HiXMark,
 } from "react-icons/hi2";
 
-import type { NewCardInput } from "@kan/api/types";
 import { generateUID } from "@kan/shared/utils";
 
 import type { WorkspaceMember } from "~/components/Editor";
+import type { BoardDetail } from "~/utils/boardCache";
+import type { CreateCardInput } from "~/utils/cardMutations";
 import Avatar from "~/components/Avatar";
 import Button from "~/components/Button";
 import CheckboxDropdown from "~/components/CheckboxDropdown";
@@ -25,10 +28,13 @@ import { useModalFormState } from "~/hooks/useModalFormState";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
-import { api } from "~/utils/api";
+import { getApiFieldError } from "~/utils/apiError";
+import { useBoardCache } from "~/utils/boardCache";
+import { createCardFromInput } from "~/utils/cardMutations";
 import { formatMemberDisplayName, getAvatarUrl } from "~/utils/helpers";
+import { uploadFile } from "~/utils/uploadFile";
 
-type NewCardFormInput = NewCardInput & {
+type NewCardFormInput = CreateCardInput & {
   isCreateAnotherEnabled: boolean;
   dueDate?: Date | null;
 };
@@ -38,28 +44,30 @@ interface QueryParams {
   members: string[];
   labels: string[];
   lists: string[];
+  cardView: "summary";
 }
 
 interface NewCardFormProps {
   isTemplate: boolean;
-  boardPublicId: string;
+  boardData?: BoardDetail;
   listPublicId: string;
   queryParams: QueryParams;
+  initialDueDate?: Date | null;
 }
 
 export function NewCardForm({
   isTemplate,
-  boardPublicId,
+  boardData,
   listPublicId,
   queryParams,
+  initialDueDate = null,
 }: NewCardFormProps) {
   const { showPopup } = usePopup();
   const { workspace } = useWorkspace();
   const { closeModal, openModal, modalStates, clearModalState } = useModal();
 
-  const utils = api.useUtils();
+  const boardCache = useBoardCache();
 
-  // persists the form values
   const { formState, saveFormState } = useModalFormState<NewCardFormInput>({
     modalType: "NEW_CARD",
     initialValues: {
@@ -70,7 +78,7 @@ export function NewCardForm({
       memberPublicIds: [],
       isCreateAnotherEnabled: false,
       position: "start",
-      dueDate: null,
+      dueDate: initialDueDate,
     },
     resetOnClose: true,
   });
@@ -80,8 +88,8 @@ export function NewCardForm({
       values: formState,
     });
 
-  const labelPublicIds = watch("labelPublicIds") || [];
-  const memberPublicIds = watch("memberPublicIds") || [];
+  const labelPublicIds = watch("labelPublicIds");
+  const memberPublicIds = watch("memberPublicIds");
   const isCreateAnotherEnabled = watch("isCreateAnotherEnabled");
   const position = watch("position");
   const title = watch("title");
@@ -89,31 +97,30 @@ export function NewCardForm({
   const dueDate = watch("dueDate");
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState(false);
 
-  // saving form state whenever form values change
+  // Files queued for upload after the card is created. Kept outside of
+  // useModalFormState: File objects do not survive serialization.
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
     const subscription = watch((data) => {
-      saveFormState(data as NewCardFormInput);
+      saveFormState(data);
     });
     return () => subscription.unsubscribe();
   }, [watch, saveFormState]);
 
-  const { data: boardData } = api.board.byId.useQuery(queryParams, {
-    enabled: !!boardPublicId,
-  });
-
-  // this adds the new created label to selected labels
   useEffect(() => {
-    const newLabelId = modalStates.NEW_LABEL_CREATED;
+    const newLabelId = modalStates.NEW_LABEL_CREATED as string | undefined;
     if (newLabelId !== undefined && !labelPublicIds.includes(newLabelId)) {
       setValue("labelPublicIds", [...labelPublicIds, newLabelId]);
     }
-  }, [modalStates, labelPublicIds]);
+  }, [modalStates, labelPublicIds, setValue]);
 
-  // this removes the deleted label from selected labels if it is selected
   useEffect(() => {
     if (boardData?.labels) {
       const availableLabelIds = boardData.labels.map((label) => label.publicId);
-      const newLabelId = modalStates.NEW_LABEL_CREATED;
+      const newLabelId = modalStates.NEW_LABEL_CREATED as string | undefined;
 
       if (newLabelId && availableLabelIds.includes(newLabelId)) {
         clearModalState("NEW_LABEL_CREATED");
@@ -127,15 +134,22 @@ export function NewCardForm({
         setValue("labelPublicIds", validLabelIds);
       }
     }
-  }, [boardData?.labels, labelPublicIds, modalStates.NEW_LABEL_CREATED]);
+  }, [
+    boardData?.labels,
+    labelPublicIds,
+    modalStates.NEW_LABEL_CREATED,
+    clearModalState,
+    setValue,
+  ]);
 
-  const createCard = api.card.create.useMutation({
+  const createCard = useMutation({
+    mutationFn: createCardFromInput,
     onMutate: async (args) => {
-      await utils.board.byId.cancel();
+      await boardCache.cancel();
 
-      const currentState = utils.board.byId.getData(queryParams);
+      const currentState = boardCache.getData(queryParams);
 
-      utils.board.byId.setData(queryParams, (oldBoard) => {
+      boardCache.setData(queryParams, (oldBoard) => {
         if (!oldBoard) return oldBoard;
 
         const updatedLists = oldBoard.lists.map((list) => {
@@ -145,26 +159,29 @@ export function NewCardForm({
               title: args.title,
               listId: 2,
               description: "",
-              dueDate: args.dueDate ?? null,
+              dueDate: args.dueDate?.toISOString() ?? null,
               cardNumber: null,
               comments: [],
               checklists: [],
               attachments: [],
+              summary: {
+                hasDescription: false,
+                attachmentCount: 0,
+                hasComments: false,
+                checklistItemCount: 0,
+                completedChecklistItemCount: 0,
+              },
               labels: oldBoard.labels.filter((label) =>
                 args.labelPublicIds.includes(label.publicId),
               ),
-              members:
-                oldBoard.workspace.members
-                  .filter((member) =>
-                    args.memberPublicIds.includes(member.publicId),
-                  )
-                  .map((member) => ({
-                    ...member,
-                    deletedAt: null,
-                  })) ?? [],
-              comments: [],
-              checklists: [],
-              attachments: [],
+              members: oldBoard.workspace.members
+                .filter((member) =>
+                  args.memberPublicIds.includes(member.publicId),
+                )
+                .map((member) => ({
+                  ...member,
+                  deletedAt: null,
+                })),
               _filteredLabels: labelPublicIds.map((id) => ({ publicId: id })),
               _filteredMembers: memberPublicIds.map((id) => ({ publicId: id })),
               index: position === "start" ? 0 : list.cards.length,
@@ -185,11 +202,11 @@ export function NewCardForm({
       return { previousState: currentState };
     },
     onError: (error, _newList, context) => {
-      utils.board.byId.setData(queryParams, context?.previousState);
+      boardCache.setData(queryParams, context?.previousState);
       showPopup({
         header: t`Unable to create card`,
-        message: error.data?.zodError?.fieldErrors.title?.[0]
-          ? `${error.data.zodError.fieldErrors.title[0].replace("String", "Title")}`
+        message: getApiFieldError(error, "title")
+          ? `${t`Title`}: ${getApiFieldError(error, "title")}`
           : t`Please try again later, or contact customer support.`,
         icon: "error",
       });
@@ -197,10 +214,8 @@ export function NewCardForm({
     onSuccess: async () => {
       const isCreateAnotherEnabled = watch("isCreateAnotherEnabled");
       if (!isCreateAnotherEnabled) {
-        // close modal (state will auto-clear due to resetOnClose: true)
         closeModal();
       } else {
-        // reset form for creating another card
         const newFormState = {
           title: "",
           description: "",
@@ -214,7 +229,7 @@ export function NewCardForm({
         reset(newFormState);
         saveFormState(newFormState);
       }
-      await utils.board.byId.invalidate(queryParams);
+      await boardCache.invalidate(queryParams.boardPublicId);
     },
   });
 
@@ -239,36 +254,94 @@ export function NewCardForm({
       selected: list.publicId === watch("listPublicId"),
     })) ?? [];
 
-  const formattedMembers =
-    boardData?.workspace.members.map((member) => ({
-      key: member.publicId,
-      value: formatMemberDisplayName(
-        member.user?.name ?? null,
-        member.user?.email ?? member.email,
-      ),
-      selected: memberPublicIds.includes(member.publicId),
-      leftIcon: (
-        <Avatar
-          size="xs"
-          name={member.user?.name ?? ""}
-          imageUrl={
-            member.user?.image ? getAvatarUrl(member.user.image) : undefined
-          }
-          email={member.user?.email ?? member.email}
-        />
-      ),
-    })) ?? [];
+  // Paused members can't be assigned or mentioned on new cards.
+  const assignableMembers =
+    boardData?.workspace.members.filter(
+      (member) => member.status !== "paused",
+    ) ?? [];
 
-  const onSubmit = (data: NewCardFormInput) => {
-    createCard.mutate({
-      title: data.title,
-      description: data.description,
-      listPublicId: data.listPublicId,
-      labelPublicIds: data.labelPublicIds,
-      memberPublicIds: data.memberPublicIds,
-      position: data.position,
-      dueDate: data.dueDate ?? null,
-    });
+  const formattedMembers = assignableMembers.map((member) => ({
+    key: member.publicId,
+    value: formatMemberDisplayName(
+      member.user?.name ?? null,
+      member.user?.email ?? member.email,
+    ),
+    selected: memberPublicIds.includes(member.publicId),
+    leftIcon: (
+      <Avatar
+        size="xs"
+        name={member.user?.name ?? ""}
+        imageUrl={
+          member.user?.image ? getAvatarUrl(member.user.image) : undefined
+        }
+        email={member.user?.email ?? member.email}
+      />
+    ),
+  }));
+
+  const addFiles = (files: File[]) => {
+    if (files.length === 0) return;
+    setPendingFiles((prev) => [...prev, ...files]);
+  };
+
+  const removeFile = (index: number) => {
+    setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const uploadAttachments = async (cardPublicId: string, files: File[]) => {
+    let failedCount = 0;
+
+    for (const file of files) {
+      try {
+        const response = await uploadFile(
+          `/cards/${encodeURIComponent(cardPublicId)}/attachments`,
+          file,
+          file.name,
+        );
+        if (!response.ok) failedCount++;
+      } catch {
+        failedCount++;
+      }
+    }
+
+    return failedCount;
+  };
+
+  const onSubmit = async (data: NewCardFormInput) => {
+    const filesToUpload = pendingFiles;
+    setPendingFiles([]);
+
+    let newCard;
+    try {
+      newCard = await createCard.mutateAsync({
+        title: data.title,
+        description: data.description,
+        listPublicId: data.listPublicId,
+        labelPublicIds: data.labelPublicIds,
+        memberPublicIds: data.memberPublicIds,
+        position: data.position,
+        dueDate: data.dueDate ?? null,
+      });
+    } catch {
+      // onError already surfaced the failure; keep the files queued for retry.
+      setPendingFiles(filesToUpload);
+      return;
+    }
+
+    if (filesToUpload.length > 0) {
+      const failedCount = await uploadAttachments(
+        newCard.publicId,
+        filesToUpload,
+      );
+      if (failedCount > 0) {
+        showPopup({
+          header: t`Some attachments failed`,
+          message: t`The card was created, but ${failedCount} of ${filesToUpload.length} attachments could not be uploaded.`,
+          icon: "error",
+        });
+      }
+      await boardCache.invalidate(queryParams.boardPublicId);
+    }
   };
 
   const handleToggleCreateAnother = (): void => {
@@ -304,27 +377,47 @@ export function NewCardForm({
   const selectedList = formattedLists.find((item) => item.selected);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          setIsDraggingFiles(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault();
+        setIsDraggingFiles(false);
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          setIsDraggingFiles(false);
+          addFiles(Array.from(e.dataTransfer.files));
+        }
+      }}
+      className={
+        isDraggingFiles
+          ? "rounded-lg ring-2 ring-light-700 ring-inset dark:ring-dark-700"
+          : undefined
+      }
+    >
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          addFiles(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
       <div className="px-5 pt-5">
-        <div className="flex w-full items-center justify-between pb-5">
-          <h2 className="text-sm font-bold text-neutral-900 dark:text-dark-1000">
-            {t`New card`}
-          </h2>
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-light-200 focus:outline-none dark:hover:bg-dark-300"
-            onClick={(e) => {
-              closeModal();
-              e.preventDefault();
-            }}
-          >
-            <HiXMark size={18} className="text-light-900 dark:text-dark-900" />
-          </button>
-        </div>
-
-        <div>
+        <h2 className="sr-only">{t`New card`}</h2>
+        <div className="flex w-full items-center gap-3">
           <Input
             id="title"
+            className="p-0 text-base font-medium ring-0 focus:ring-0"
             placeholder={t`Card title`}
             {...register("title")}
             onKeyDown={async (e) => {
@@ -334,41 +427,50 @@ export function NewCardForm({
               }
             }}
           />
+          <button
+            type="button"
+            aria-label={t`Close`}
+            className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
+            onClick={(e) => {
+              closeModal();
+              e.preventDefault();
+            }}
+          >
+            <HiXMark size={16} className="text-light-900 dark:text-dark-900" />
+          </button>
         </div>
         <div className="mt-2">
-          <div className="block max-h-48 min-h-24 w-full overflow-y-auto rounded-md border-0 bg-dark-300 bg-white/5 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-light-600 focus-within:ring-2 focus-within:ring-inset focus-within:ring-light-700 dark:ring-dark-700 dark:focus-within:ring-dark-700 sm:leading-6">
+          <div className="block max-h-48 min-h-16 w-full overflow-y-auto [&_.tiptap_p]:text-xs!">
             <Editor
               content={description}
               onChange={(value) => {
                 setValue("description", value);
                 saveFormState({ ...formState, description: value });
               }}
-              workspaceMembers={
-                boardData?.workspace.members.map(
-                  (member): WorkspaceMember => ({
-                    publicId: member.publicId,
-                    email: member.email,
-                    user: member.user
-                      ? {
-                          id: member.publicId,
-                          name: member.user.name,
-                          image: member.user.image ?? null,
-                        }
-                      : null,
-                  }),
-                ) ?? []
-              }
+              workspaceMembers={assignableMembers.map(
+                (member): WorkspaceMember => ({
+                  publicId: member.publicId,
+                  email: member.email,
+                  user: member.user
+                    ? {
+                        id: member.publicId,
+                        name: member.user.name,
+                        image: member.user.image ?? null,
+                      }
+                    : null,
+                }),
+              )}
               enableYouTubeEmbed={false}
             />
           </div>
         </div>
-        <div className="mt-2 flex space-x-1">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           <div className="w-fit">
             <CheckboxDropdown
               items={formattedLists}
               handleSelect={(_groupKey, item) => handleSelectList(item.key)}
             >
-              <div className="flex h-full w-full items-center rounded-[5px] border-[1px] border-light-600 bg-light-200 px-2 py-1 text-left text-xs text-light-800 hover:bg-light-300 dark:border-dark-600 dark:bg-dark-400 dark:text-dark-1000 dark:hover:bg-dark-500">
+              <div className="flex h-full w-full items-center rounded-md px-2 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300">
                 {selectedList?.value}
               </div>
             </CheckboxDropdown>
@@ -381,7 +483,7 @@ export function NewCardForm({
                   handleSelectMembers(item.key)
                 }
               >
-                <div className="flex h-full w-full items-center rounded-[5px] border-[1px] border-light-600 bg-light-200 px-2 py-1 text-left text-xs text-light-800 hover:bg-light-300 dark:border-dark-600 dark:bg-dark-400 dark:text-dark-1000 dark:hover:bg-dark-500">
+                <div className="flex h-full w-full items-center rounded-md px-2 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300">
                   {!memberPublicIds.length ? (
                     t`Members`
                   ) : (
@@ -396,7 +498,7 @@ export function NewCardForm({
                             key={member?.key}
                             className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-gray-400 ring-1 ring-light-200 dark:ring-dark-500"
                           >
-                            <span className="text-[8px] font-medium leading-none text-white">
+                            <span className="text-[8px] leading-none font-medium text-white">
                               {member?.value
                                 .split(" ")
                                 .map((namePart) =>
@@ -423,7 +525,7 @@ export function NewCardForm({
               handleCreate={() => openModal("NEW_LABEL")}
               createNewItemLabel={t`Create new label`}
             >
-              <div className="flex h-full w-full items-center rounded-[5px] border-[1px] border-light-600 bg-light-200 px-2 py-1 text-left text-xs text-light-800 hover:bg-light-300 dark:border-dark-600 dark:bg-dark-400 dark:text-dark-1000 dark:hover:bg-dark-500">
+              <div className="flex h-full w-full items-center rounded-md px-2 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300">
                 {!labelPublicIds.length ? (
                   t`Labels`
                 ) : (
@@ -431,7 +533,7 @@ export function NewCardForm({
                     <div
                       className={
                         labelPublicIds.length > 1
-                          ? "flex -space-x-[2px] overflow-hidden"
+                          ? "flex space-x-[-2px] overflow-hidden"
                           : "flex items-center"
                       }
                     >
@@ -471,7 +573,7 @@ export function NewCardForm({
             <button
               type="button"
               onClick={() => setIsDateSelectorOpen(!isDateSelectorOpen)}
-              className="flex h-full w-full items-center rounded-[5px] border-[1px] border-light-600 bg-light-200 px-2 py-1 text-left text-xs text-light-800 hover:bg-light-300 dark:border-dark-600 dark:bg-dark-400 dark:text-dark-1000 dark:hover:bg-dark-500"
+              className="flex h-full w-full items-center rounded-md px-2 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300"
             >
               {dueDate ? (
                 <span>{format(dueDate, "MMM d, yyyy")}</span>
@@ -486,7 +588,7 @@ export function NewCardForm({
                   onClick={() => setIsDateSelectorOpen(false)}
                 />
                 <div
-                  className="absolute left-0 top-full z-20 mt-2 rounded-md border border-light-200 bg-light-50 shadow-lg dark:border-dark-200 dark:bg-dark-100"
+                  className="absolute top-full left-0 z-20 mt-2 rounded-md border border-light-200 bg-light-50 shadow-lg dark:border-dark-200 dark:bg-dark-100"
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
@@ -511,7 +613,7 @@ export function NewCardForm({
               e.preventDefault();
               setValue("position", position === "start" ? "end" : "start");
             }}
-            className="flex h-auto items-center rounded-[5px] border-[1px] border-light-600 bg-light-200 px-1.5 py-1 text-left text-xs text-light-800 hover:bg-light-300 focus-visible:outline-none dark:border-dark-600 dark:bg-dark-400 dark:text-dark-1000 dark:hover:bg-dark-500"
+            className="flex h-auto items-center rounded-md px-1.5 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300"
           >
             {position === "start" ? (
               <HiOutlineBarsArrowUp size={14} />
@@ -519,10 +621,40 @@ export function NewCardForm({
               <HiOutlineBarsArrowDown size={14} />
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label={t`Attach files`}
+            title={t`Attach files`}
+            className="flex h-auto items-center rounded-md px-1.5 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300"
+          >
+            <HiOutlinePaperClip size={14} />
+          </button>
         </div>
+        {pendingFiles.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {pendingFiles.map((file, index) => (
+              <span
+                key={`${file.name}-${index}`}
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-light-900 ring-1 ring-light-500 ring-inset dark:text-dark-950 dark:ring-dark-600"
+              >
+                <HiOutlinePaperClip size={12} />
+                <span className="max-w-[180px] truncate">{file.name}</span>
+                <button
+                  type="button"
+                  onClick={() => removeFile(index)}
+                  aria-label={t`Remove file`}
+                  className="rounded-sm p-0.5 hover:bg-light-300 focus:outline-hidden dark:hover:bg-dark-500"
+                >
+                  <HiXMark size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="mt-5 flex items-center justify-end space-x-4 border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
+      <div className="mt-4 flex items-center justify-end space-x-4 border-t border-light-400 px-5 py-4 dark:border-dark-400">
         <Toggle
           label={t`Create another`}
           isChecked={isCreateAnotherEnabled}
@@ -531,6 +663,7 @@ export function NewCardForm({
 
         <div>
           <Button
+            size="sm"
             type="submit"
             disabled={title.length === 0 || createCard.isPending}
           >

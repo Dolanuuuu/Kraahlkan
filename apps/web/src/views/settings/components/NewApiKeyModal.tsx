@@ -54,15 +54,12 @@ export default function NewApiKeyModal() {
       void qc.invalidateQueries({
         queryKey: ["apiKeys"],
       });
-      if (apiKey && apiKey.key && apiKey.name) {
+      if (apiKey?.key && apiKey.name) {
         setCreatedApiKey({
           key: apiKey.key,
           name: apiKey.name,
         });
       }
-    },
-    onError: () => {
-      // Handle error if needed
     },
   });
 
@@ -71,7 +68,6 @@ export default function NewApiKeyModal() {
   };
 
   useEffect(() => {
-    // Reset state and form when modal opens
     setCreatedApiKey(null);
     reset();
   }, [reset]);
@@ -88,17 +84,17 @@ export default function NewApiKeyModal() {
       <div>
         <div className="px-5 pt-5">
           <div className="flex w-full items-center justify-between pb-4 text-neutral-900 dark:text-dark-1000">
-            <h2 className="text-sm font-bold">{t`API key created`}</h2>
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-dark-1000">{t`API key created`}</h2>
             <button
               type="button"
-              className="rounded p-1 hover:bg-light-300 focus:outline-none dark:hover:bg-dark-300"
+              className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
               onClick={(e) => {
                 e.preventDefault();
                 closeModal();
               }}
             >
               <HiXMark
-                size={18}
+                size={16}
                 className="text-light-900 dark:text-dark-900"
               />
             </button>
@@ -131,9 +127,9 @@ export default function NewApiKeyModal() {
             </div>
           </div>
         </div>
-        <div className="mt-12 flex items-center justify-end border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
+        <div className="mt-5 flex items-center justify-end border-t border-light-400 px-5 py-4 dark:border-dark-400">
           <div>
-            <Button onClick={() => closeModal()}>{t`Close`}</Button>
+            <Button size="sm" onClick={() => closeModal()}>{t`Close`}</Button>
           </div>
         </div>
       </div>
@@ -144,16 +140,16 @@ export default function NewApiKeyModal() {
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="px-5 pt-5">
         <div className="flex w-full items-center justify-between pb-4 text-neutral-900 dark:text-dark-1000">
-          <h2 className="text-sm font-bold">{t`New API key`}</h2>
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-dark-1000">{t`New API key`}</h2>
           <button
             type="button"
-            className="rounded p-1 hover:bg-light-300 focus:outline-none dark:hover:bg-dark-300"
+            className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
             onClick={(e) => {
               e.preventDefault();
               closeModal();
             }}
           >
-            <HiXMark size={18} className="text-light-900 dark:text-dark-900" />
+            <HiXMark size={16} className="text-light-900 dark:text-dark-900" />
           </button>
         </div>
         <Input
@@ -169,9 +165,13 @@ export default function NewApiKeyModal() {
           }}
         />
       </div>
-      <div className="mt-12 flex items-center justify-end border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
+      <div className="mt-5 flex items-center justify-end border-t border-light-400 px-5 py-4 dark:border-dark-400">
         <div>
-          <Button type="submit" isLoading={createApiKeyMutation.isPending}>
+          <Button
+            size="sm"
+            type="submit"
+            isLoading={createApiKeyMutation.isPending}
+          >
             {t`Create API key`}
           </Button>
         </div>

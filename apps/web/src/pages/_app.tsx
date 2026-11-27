@@ -1,40 +1,31 @@
 import "~/styles/globals.css";
 import "~/utils/i18n";
 
-import type { NextPage, Viewport } from "next";
+import type { NextPage } from "next";
 import type { AppProps, AppType } from "next/app";
 import type { ReactElement, ReactNode } from "react";
-import Script from "next/script";
-import { env } from "next-runtime-env";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import posthog from "posthog-js";
 import { PostHogProvider } from "posthog-js/react";
 import { useEffect } from "react";
 
+import { env } from "@kan/shared/env";
+
+import { ApiUnavailableBanner } from "~/components/ApiUnavailableBanner";
+import { env as appEnv } from "~/env";
 import { FontSizeProvider } from "~/providers/font-size";
 import { KeyboardShortcutProvider } from "~/providers/keyboard-shortcuts";
 import { LinguiProviderWrapper } from "~/providers/lingui";
 import { ModalProvider } from "~/providers/modal";
 import { PopupProvider } from "~/providers/popup";
-import { api } from "~/utils/api";
+
+const queryClient = new QueryClient();
 
 // System font stack - no external network required
 const jakarta = { style: { fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" } };
 
-export const metadata = {
-  title: "Kan",
-  description: "The open source Trello alternative",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-};
-
-export type NextPageWithLayout<P = {}, IP = P> = NextPage<P, IP> & {
+export type NextPageWithLayout<P = object, IP = P> = NextPage<P, IP> & {
   getLayout?: (page: ReactElement) => ReactNode;
 };
 
@@ -52,7 +43,7 @@ const MyApp: AppType = ({ Component, pageProps }: AppPropsWithLayout) => {
         person_profiles: "identified_only",
         defaults: "2025-05-24",
         loaded: (posthog) => {
-          if (process.env.NODE_ENV === "development") posthog.debug();
+          if (appEnv.NODE_ENV === "development") posthog.debug();
         },
       });
     }
@@ -64,43 +55,45 @@ const MyApp: AppType = ({ Component, pageProps }: AppPropsWithLayout) => {
     <>
       <style jsx global>{`
         html {
-          font-family: ${jakarta.style.fontFamily};
+          --font-jakarta: ${jakarta.style.fontFamily};
+          font-family: var(--font-jakarta);
         }
         body {
           position: relative;
         }
       `}</style>
-      {env("NEXT_PUBLIC_UMAMI_ID") && (
-        <Script
-          defer
-          src="https://cloud.umami.is/script.js"
-          data-website-id={env("NEXT_PUBLIC_UMAMI_ID")}
-        />
-      )}
+      {/* eslint-disable-next-line @next/next/no-sync-scripts -- runtime env must load before the app reads it */}
       <script src="/__ENV.js" />
       <main className="font-sans">
-        <KeyboardShortcutProvider>
-          <LinguiProviderWrapper>
-            <FontSizeProvider>
-              <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-                <ModalProvider>
-                  <PopupProvider>
-                    {posthogKey ? (
-                      <PostHogProvider client={posthog}>
-                        {getLayout(<Component {...pageProps} />)}
-                      </PostHogProvider>
-                    ) : (
-                      getLayout(<Component {...pageProps} />)
-                    )}
-                  </PopupProvider>
-                </ModalProvider>
-              </ThemeProvider>
-            </FontSizeProvider>
-          </LinguiProviderWrapper>
-        </KeyboardShortcutProvider>
+        <QueryClientProvider client={queryClient}>
+          <KeyboardShortcutProvider>
+            <LinguiProviderWrapper>
+              <FontSizeProvider>
+                <ThemeProvider
+                  attribute="class"
+                  defaultTheme="system"
+                  enableSystem
+                >
+                  <ModalProvider>
+                    <PopupProvider>
+                      <ApiUnavailableBanner />
+                      {posthogKey ? (
+                        <PostHogProvider client={posthog}>
+                          {getLayout(<Component {...pageProps} />)}
+                        </PostHogProvider>
+                      ) : (
+                        getLayout(<Component {...pageProps} />)
+                      )}
+                    </PopupProvider>
+                  </ModalProvider>
+                </ThemeProvider>
+              </FontSizeProvider>
+            </LinguiProviderWrapper>
+          </KeyboardShortcutProvider>
+        </QueryClientProvider>
       </main>
     </>
   );
 };
 
-export default api.withTRPC(MyApp);
+export default MyApp;

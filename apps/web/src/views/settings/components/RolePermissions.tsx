@@ -1,81 +1,102 @@
 import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { permissionCategories, roles } from "@kan/shared";
 import type { Permission, Role } from "@kan/shared";
+import {
+  getGetWorkspaceRolePermissionsQueryKey,
+  useGetWorkspaceRolePermissions,
+  useGrantRolePermission,
+  useRevokeRolePermission,
+} from "@kan/api-client/hooks";
+import { permissionCategories, roles } from "@kan/shared";
 
 import { useWorkspace } from "~/providers/workspace";
-import { api } from "~/utils/api";
+import { permissionCategoryLabel } from "~/utils/permission-category-label";
 
 function formatRoleLabel(role: Role) {
-  return role.charAt(0).toUpperCase() + role.slice(1);
+  switch (role) {
+    case "admin":
+      return t`Admin`;
+    case "member":
+      return t`Member`;
+    case "guest":
+      return t`Guest`;
+  }
 }
 
-const permissionLabels: Record<Permission, string> = {
-  "workspace:view": t`Can view workspace`,
-  "workspace:edit": t`Can edit workspace`,
-  "workspace:delete": t`Can delete workspace`,
-  "workspace:manage": t`Can manage workspace settings`,
+const permissionLabels: Record<Permission, () => string> = {
+  "workspace:view": () => t`Can view workspace`,
+  "workspace:edit": () => t`Can edit workspace`,
+  "workspace:delete": () => t`Can delete workspace`,
+  "workspace:manage": () => t`Can manage workspace settings`,
 
-  "board:view": t`Can view boards`,
-  "board:create": t`Can create boards`,
-  "board:edit": t`Can edit boards`,
-  "board:delete": t`Can delete boards`,
+  "board:view": () => t`Can view boards`,
+  "board:create": () => t`Can create boards`,
+  "board:edit": () => t`Can edit boards`,
+  "board:delete": () => t`Can delete boards`,
 
-  "list:view": t`Can view lists`,
-  "list:create": t`Can create lists`,
-  "list:edit": t`Can edit lists`,
-  "list:delete": t`Can delete lists`,
+  "list:view": () => t`Can view lists`,
+  "list:create": () => t`Can create lists`,
+  "list:edit": () => t`Can edit lists`,
+  "list:delete": () => t`Can delete lists`,
 
-  "card:view": t`Can view cards`,
-  "card:create": t`Can create cards`,
-  "card:edit": t`Can edit cards`,
-  "card:delete": t`Can delete cards`,
+  "card:view": () => t`Can view cards`,
+  "card:create": () => t`Can create cards`,
+  "card:edit": () => t`Can edit cards`,
+  "card:delete": () => t`Can delete cards`,
 
-  "comment:view": t`Can view comments`,
-  "comment:create": t`Can add comments`,
-  "comment:edit": t`Can edit comments`,
-  "comment:delete": t`Can delete comments`,
+  "comment:view": () => t`Can view comments`,
+  "comment:create": () => t`Can add comments`,
+  "comment:edit": () => t`Can edit comments`,
+  "comment:delete": () => t`Can delete comments`,
 
-  "member:view": t`Can view members`,
-  "member:invite": t`Can invite members`,
-  "member:edit": t`Can edit member roles and permissions`,
-  "member:remove": t`Can remove members`,
+  "member:view": () => t`Can view members`,
+  "member:invite": () => t`Can invite members`,
+  "member:edit": () => t`Can edit member roles and permissions`,
+  "member:remove": () => t`Can remove members`,
 };
 
 export function RolePermissions() {
+  useLingui();
   const { workspace } = useWorkspace();
 
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
 
-  const { data, isLoading } =
-    api.permission.getWorkspaceRolePermissions.useQuery(
-      { workspacePublicId: workspace.publicId },
-      { enabled: !!workspace.publicId },
-    );
+  const { data: result, isLoading } = useGetWorkspaceRolePermissions(
+    workspace.publicId,
+    { query: { enabled: !!workspace.publicId } },
+  );
+  const data = result?.data;
 
   const systemRoles = (data?.roles ?? []).filter((role) =>
-    (roles).includes(role.name as Role),
+    roles.includes(role.name as Role),
   );
 
-  const orderedRoleNames: Role[] = ["admin", "member", "guest"].filter(
-    (role) => systemRoles.some((r) => r.name === role),
+  const orderedRoleNames: Role[] = ["admin", "member", "guest"].filter((role) =>
+    systemRoles.some((r) => r.name === role),
   ) as Role[];
 
-  const grantMutation = api.permission.grantRolePermission.useMutation({
-    onSettled: async () => {
-      if (!workspace.publicId) return;
-      await utils.permission.getWorkspaceRolePermissions.invalidate({
-        workspacePublicId: workspace.publicId,
-      });
+  const invalidateRolePermissions = () =>
+    queryClient.invalidateQueries({
+      queryKey: getGetWorkspaceRolePermissionsQueryKey(workspace.publicId),
+    });
+
+  const grantMutation = useGrantRolePermission({
+    mutation: {
+      onSettled: async () => {
+        if (!workspace.publicId) return;
+        await invalidateRolePermissions();
+      },
     },
   });
 
-  const revokeMutation = api.permission.revokeRolePermission.useMutation({
-    onSettled: async () => {
-      if (!workspace.publicId) return;
-      await utils.permission.getWorkspaceRolePermissions.invalidate({
-        workspacePublicId: workspace.publicId,
-      });
+  const revokeMutation = useRevokeRolePermission({
+    mutation: {
+      onSettled: async () => {
+        if (!workspace.publicId) return;
+        await invalidateRolePermissions();
+      },
     },
   });
 
@@ -92,13 +113,13 @@ export function RolePermissions() {
       grantMutation.mutate({
         workspacePublicId: workspace.publicId,
         rolePublicId,
-        permission,
+        data: { permission },
       });
     } else {
       revokeMutation.mutate({
         workspacePublicId: workspace.publicId,
         rolePublicId,
-        permission,
+        data: { permission },
       });
     }
   };
@@ -111,17 +132,17 @@ export function RolePermissions() {
         </p>
       ) : null}
 
-      <div className="overflow-x-auto rounded-md border border-light-300 bg-light-50 dark:border-dark-300 dark:bg-dark-100">
-        <table className="min-w-full table-fixed divide-y divide-light-600 overflow-visible text-left text-sm dark:divide-dark-600">
-          <thead className="rounded-t-lg bg-light-300 dark:bg-dark-300">
+      <div className="-mx-2 overflow-x-auto">
+        <table className="min-w-full table-fixed text-left text-sm">
+          <thead className="border-b border-light-400 dark:border-dark-300">
             <tr>
-              <th className="w-1/2 rounded-tl-lg px-4 py-3 text-left text-xs font-semibold tracking-wide text-light-900 dark:text-dark-900">
+              <th className="w-1/2 px-2 pb-2 text-left text-xs font-medium text-light-900 dark:text-dark-900">
                 {t`Permission`}
               </th>
               {orderedRoleNames.map((role) => (
                 <th
                   key={role}
-                  className="w-1/6 px-4 py-3 text-center text-xs font-semibold tracking-wide text-light-900 dark:text-dark-900"
+                  className="w-1/6 px-2 pb-2 text-center text-xs font-medium text-light-900 dark:text-dark-900"
                 >
                   {formatRoleLabel(role)}
                 </th>
@@ -131,20 +152,23 @@ export function RolePermissions() {
           {Object.values(permissionCategories).map((category) => (
             <tbody
               key={category.label}
-              className="divide-y divide-light-600 overflow-visible bg-light-50 dark:divide-dark-600 dark:bg-dark-100"
+              className="divide-y divide-light-300 border-b border-light-300 last:border-b-0 dark:divide-dark-200 dark:border-dark-200"
             >
-              <tr className="bg-light-100 dark:bg-dark-200">
+              <tr>
                 <td
                   colSpan={1 + orderedRoleNames.length}
-                  className="px-4 py-2 text-xs font-semibold tracking-wide text-light-900 dark:text-dark-900"
+                  className="px-2 pt-6 pb-2 text-xs font-semibold text-neutral-900 dark:text-dark-1000"
                 >
-                  {category.label}
+                  {permissionCategoryLabel(category.label)}
                 </td>
               </tr>
               {category.permissions.map((permission) => (
-                <tr key={permission}>
-                  <td className="w-1/2 px-4 py-2 text-sm text-light-900 dark:text-dark-900">
-                    {permissionLabels[permission] ?? permission}
+                <tr
+                  key={permission}
+                  className="transition-colors hover:bg-light-200 dark:hover:bg-dark-100"
+                >
+                  <td className="w-1/2 px-2 py-2 text-xs text-light-950 dark:text-dark-950">
+                    {permissionLabels[permission]()}
                   </td>
                   {orderedRoleNames.map((roleName) => {
                     const role = systemRoles.find((r) => r.name === roleName);
@@ -157,11 +181,11 @@ export function RolePermissions() {
                     return (
                       <td
                         key={roleName}
-                        className="w-1/6 px-4 py-2 text-center align-middle"
+                        className="w-1/6 px-2 py-2 text-center align-middle"
                       >
                         <input
                           type="checkbox"
-                          className="h-[16px] w-[16px] appearance-none rounded-md border border-light-500 bg-transparent outline-none ring-0 checked:bg-blue-600 focus:shadow-none focus:ring-0 focus:ring-offset-0 focus-visible:outline-none dark:border-dark-500 dark:hover:border-dark-500 disabled:opacity-60"
+                          className="h-[14px] w-[14px] appearance-none rounded-[4px] border border-light-500 bg-transparent ring-0 outline-hidden checked:bg-indigo-600 focus:shadow-none focus:ring-0 focus:ring-offset-0 focus-visible:outline-hidden disabled:opacity-60 dark:border-dark-500 dark:hover:border-dark-500"
                           disabled={
                             isAdminRole ||
                             isBillingOrDeletePermission ||
@@ -193,4 +217,3 @@ export function RolePermissions() {
     </div>
   );
 }
-

@@ -7,6 +7,7 @@ import {
   ilike,
   inArray,
   isNull,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -26,9 +27,9 @@ import {
   getDefaultPermissions,
 } from "@kan/shared";
 
+import { activeCard } from "./card.repo";
 import * as permissionRepo from "./permission.repo";
 
-// System role definitions
 const SYSTEM_ROLES: {
   name: Role;
   description: string;
@@ -97,7 +98,6 @@ export const create = async (
     });
 
   if (workspace) {
-    // Create system roles for the workspace
     let adminRoleId: number | null = null;
     for (const roleData of SYSTEM_ROLES) {
       const role = await permissionRepo.createRole(db, {
@@ -176,6 +176,7 @@ export const getByPublicId = (db: dbClient, workspacePublicId: string) => {
       name: true,
       plan: true,
       slug: true,
+      deletedAt: true,
       createdBy: true,
     },
     where: eq(workspaces.publicId, workspacePublicId),
@@ -325,24 +326,41 @@ export const getAllOwnedByUserId = async (db: dbClient, userId: string) => {
   });
 };
 
-export const getMemberByPublicId = (db: dbClient, memberPublicId: string) => {
+export const getMemberByPublicId = (
+  db: dbClient,
+  memberPublicId: string,
+  workspaceId: number,
+) => {
   return db.query.workspaceMembers.findFirst({
     columns: {
       id: true,
+      role: true,
+      status: true,
     },
-    where: eq(workspaceMembers.publicId, memberPublicId),
+    where: and(
+      eq(workspaceMembers.publicId, memberPublicId),
+      eq(workspaceMembers.workspaceId, workspaceId),
+      isNull(workspaceMembers.deletedAt),
+    ),
   });
 };
 
 export const getAllMembersByPublicIds = (
   db: dbClient,
   memberPublicIds: string[],
+  workspaceId: number,
 ) => {
   return db.query.workspaceMembers.findMany({
     columns: {
       id: true,
+      role: true,
+      status: true,
     },
-    where: inArray(workspaceMembers.publicId, memberPublicIds),
+    where: and(
+      inArray(workspaceMembers.publicId, memberPublicIds),
+      eq(workspaceMembers.workspaceId, workspaceId),
+      isNull(workspaceMembers.deletedAt),
+    ),
   });
 };
 
@@ -355,14 +373,21 @@ export const hardDelete = (db: dbClient, workspacePublicId: string) => {
 export const isWorkspaceSlugAvailable = async (
   db: dbClient,
   workspaceSlug: string,
+  excludeWorkspaceId?: number,
 ) => {
   const result = await db.query.workspaces.findFirst({
     columns: {
       id: true,
     },
     where: and(
-      eq(workspaces.slug, workspaceSlug),
       isNull(workspaces.deletedAt),
+      excludeWorkspaceId ? ne(workspaces.id, excludeWorkspaceId) : undefined,
+      // A workspace's publicId is reserved as its fallback slug, so no other
+      // workspace may claim it as a custom slug.
+      or(
+        eq(workspaces.slug, workspaceSlug),
+        eq(workspaces.publicId, workspaceSlug),
+      ),
     ),
   });
 
@@ -395,8 +420,9 @@ const parseTicketId = (
   query: string,
 ): { prefix: string; number: number } | null => {
   const match = /^([A-Za-z0-9]{1,10})-(\d+)$/.exec(query);
-  if (!match) return null;
-  return { prefix: match[1]!.toUpperCase(), number: parseInt(match[2]!, 10) };
+  const [, prefix, number] = match ?? [];
+  if (!prefix || !number) return null;
+  return { prefix: prefix.toUpperCase(), number: parseInt(number, 10) };
 };
 
 export const searchBoardsAndCards = async (
@@ -404,12 +430,18 @@ export const searchBoardsAndCards = async (
   workspaceId: number,
   query: string,
   limit = 20,
+  // Undefined for workspace admins; otherwise the user's board memberships,
+  // matching the scoping in boardRepo.getAllByWorkspaceId.
+  memberBoardIds?: number[],
 ) => {
   const searchQuery = `%${query}%`;
 
+  const boardAccess = memberBoardIds
+    ? or(eq(boards.type, "template"), inArray(boards.id, memberBoardIds))
+    : undefined;
+
   const ticketId = parseTicketId(query.trim());
 
-  // Search for boards
   const boardResults = await db
     .select({
       publicId: boards.publicId,
@@ -423,12 +455,12 @@ export const searchBoardsAndCards = async (
     .where(
       and(
         eq(boards.workspaceId, workspaceId),
-        // Combine exact and fuzzy matching
         or(
-          ilike(boards.name, `%${query}%`), // Exact substring match
-          sql`similarity(${boards.name}, ${query}) > 0.2`, // Fuzzy match
+          ilike(boards.name, `%${query}%`),
+          sql`similarity(${boards.name}, ${query}) > 0.2`,
         ),
         isNull(boards.deletedAt),
+        boardAccess,
       ),
     )
     .orderBy(
@@ -438,15 +470,15 @@ export const searchBoardsAndCards = async (
     )
     .limit(ticketId ? 0 : Math.ceil(limit * 0.4));
 
-  // Search for cards by ticket ID or by title
   const cardWhereConditions = ticketId
     ? and(
         eq(boards.workspaceId, workspaceId),
         eq(cards.cardNumber, ticketId.number),
         ilike(workspaces.cardPrefix, ticketId.prefix),
-        isNull(cards.deletedAt),
+        activeCard,
         isNull(lists.deletedAt),
         isNull(boards.deletedAt),
+        boardAccess,
       )
     : and(
         eq(boards.workspaceId, workspaceId),
@@ -454,9 +486,10 @@ export const searchBoardsAndCards = async (
           ilike(cards.title, searchQuery),
           sql`similarity(${cards.title}, ${query}) > 0.2`,
         ),
-        isNull(cards.deletedAt),
+        activeCard,
         isNull(lists.deletedAt),
         isNull(boards.deletedAt),
+        boardAccess,
       );
 
   const cardResults = await db
@@ -487,7 +520,6 @@ export const searchBoardsAndCards = async (
     )
     .limit(ticketId ? limit : Math.floor(limit * 0.6));
 
-  // Combine results
   const allResults = [
     ...boardResults.map((board) => ({
       ...board,
@@ -499,6 +531,5 @@ export const searchBoardsAndCards = async (
     })),
   ];
 
-  // Ensure we don't exceed the total limit
   return allResults.slice(0, limit);
 };

@@ -1,5 +1,4 @@
 import { t } from "@lingui/core/macro";
-import { env } from "next-runtime-env";
 import { useRef, useState } from "react";
 import { HiOutlinePaperClip } from "react-icons/hi";
 import { HiCheckBadge } from "react-icons/hi2";
@@ -8,13 +7,14 @@ import { twMerge } from "tailwind-merge";
 import Button from "~/components/Button";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
+import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
+import { uploadFile as postFile } from "~/utils/uploadFile";
 
 export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
   const { openModal } = useModal();
   const { showPopup } = usePopup();
-  const utils = api.useUtils();
+  const cardCache = useCardCache();
   const [uploading, setUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -23,24 +23,17 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
     setUploading(true);
 
     try {
-      const baseUrl = env("NEXT_PUBLIC_BASE_URL") ?? "";
-      const response = await fetch(
-        `${baseUrl}/api/upload/attachment?cardPublicId=${encodeURIComponent(cardPublicId)}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": file.type,
-            "x-original-filename": encodeURIComponent(file.name),
-          },
-          body: file,
-        },
+      const response = await postFile(
+        `/cards/${encodeURIComponent(cardPublicId)}/attachments`,
+        file,
+        file.name,
       );
 
       if (!response.ok) {
         throw new Error("Upload failed");
       }
 
-      await invalidateCard(utils, cardPublicId);
+      await invalidateCard(cardCache, cardPublicId);
       showPopup({
         header: t`Attachment uploaded`,
         message: t`Your file has been uploaded successfully.`,
@@ -52,6 +45,7 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
         message: t`Failed to upload attachment. Please try again.`,
         icon: "error",
       });
+    } finally {
       setUploading(false);
     }
   };
@@ -62,7 +56,6 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Reset input
     event.target.value = "";
 
     await uploadFile(file);
@@ -92,7 +85,6 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
     const files = Array.from(e.dataTransfer.files);
     if (files.length === 0) return;
 
-    // Upload the first file (or could upload all files)
     await uploadFile(files[0] ?? new File([], ""));
   };
 
@@ -121,6 +113,7 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
           <Button
             type="button"
             variant="ghost"
+            aria-label={t`Add checklist`}
             iconLeft={
               <HiCheckBadge className="h-4 w-4 text-light-950 dark:text-dark-950" />
             }

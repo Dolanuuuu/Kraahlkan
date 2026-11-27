@@ -1,10 +1,15 @@
 import { t } from "@lingui/core/macro";
+import { useQueryClient } from "@tanstack/react-query";
 import { HiXMark } from "react-icons/hi2";
+
+import {
+  getGetWebhooksQueryKey,
+  useDeleteWebhook,
+} from "@kan/api-client/hooks";
 
 import Button from "~/components/Button";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
 
 interface DeleteWebhookConfirmationProps {
   workspacePublicId: string;
@@ -19,24 +24,30 @@ export function DeleteWebhookConfirmation({
     entityLabel: webhookName,
   } = useModal();
   const { showPopup } = usePopup();
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
 
-  const deleteWebhookMutation = api.webhook.delete.useMutation({
-    onSuccess: () => {
-      void utils.webhook.list.invalidate({ workspacePublicId });
-      showPopup({
-        header: t`Webhook deleted`,
-        message: t`Webhook deleted successfully`,
-        icon: "success",
-      });
-      closeModal();
-    },
-    onError: (error) => {
-      showPopup({
-        header: t`Unable to delete webhook`,
-        message: error.message || t`Failed to delete webhook`,
-        icon: "error",
-      });
+  const deleteWebhookMutation = useDeleteWebhook({
+    mutation: {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({
+          queryKey: getGetWebhooksQueryKey(workspacePublicId),
+        });
+        showPopup({
+          header: t`Webhook deleted`,
+          message: t`Webhook deleted successfully`,
+          icon: "success",
+        });
+        closeModal();
+      },
+      onError: (error) => {
+        showPopup({
+          header: t`Unable to delete webhook`,
+          message:
+            (error instanceof Error && error.message) ||
+            t`Failed to delete webhook`,
+          icon: "error",
+        });
+      },
     },
   });
 
@@ -52,16 +63,16 @@ export function DeleteWebhookConfirmation({
     <div>
       <div className="px-5 pt-5">
         <div className="flex w-full items-center justify-between pb-4 text-neutral-900 dark:text-dark-1000">
-          <h2 className="text-sm font-bold">{t`Delete webhook`}</h2>
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-dark-1000">{t`Delete webhook`}</h2>
           <button
             type="button"
-            className="rounded p-1 hover:bg-light-300 focus:outline-none dark:hover:bg-dark-300"
+            className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
             onClick={(e) => {
               e.preventDefault();
               closeModal();
             }}
           >
-            <HiXMark size={18} className="text-light-900 dark:text-dark-900" />
+            <HiXMark size={16} className="text-light-900 dark:text-dark-900" />
           </button>
         </div>
 
@@ -70,12 +81,12 @@ export function DeleteWebhookConfirmation({
         </p>
       </div>
 
-      <div className="mt-8 flex items-center justify-end gap-3 border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
-        <Button variant="secondary" onClick={() => closeModal()}>
+      <div className="mt-5 flex items-center justify-end gap-3 px-5 pb-5">
+        <Button size="sm" variant="secondary" onClick={() => closeModal()}>
           {t`Cancel`}
         </Button>
         <Button
-          variant="danger"
+          size="sm"
           onClick={handleDelete}
           isLoading={deleteWebhookMutation.isPending}
         >

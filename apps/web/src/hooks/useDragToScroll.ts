@@ -1,21 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 interface UseDragToScrollOptions {
-  /**
-   * Whether drag-to-scroll is enabled
-   */
   enabled?: boolean;
-  /**
-   * The direction to scroll
-   */
   direction?: "horizontal" | "vertical" | "both";
 }
 
-/**
- * Hook to enable drag-to-scroll functionality on a scrollable element
- * @param options Configuration options
- * @returns Ref to attach to the scrollable element and mouse event handlers
- */
 export function useDragToScroll({
   enabled = true,
   direction = "horizontal",
@@ -65,23 +54,18 @@ export function useDragToScroll({
     const target = e.target as HTMLElement;
     const container = scrollRef.current;
 
-    // Check if the click is on an interactive or draggable element
-    // We need to be careful not to interfere with react-beautiful-dnd dragging
+    // Leave clicks on controls and dnd-kit draggables alone.
     const isInteractiveElement =
-      target.closest("a") ||
-      target.closest("button") ||
-      target.closest("input") ||
-      target.closest("textarea") ||
-      target.closest("[role='button']") ||
-      target.closest("[draggable='true']") ||
-      target.closest(".react-beautiful-dnd-drag-handle") ||
-      target.closest("[data-rbd-drag-handle-draggable-id]") ||
-      target.closest("[data-rbd-draggable-id]");
+      target.closest("a") ??
+      target.closest("button") ??
+      target.closest("input") ??
+      target.closest("textarea") ??
+      target.closest("[role='button']") ??
+      target.closest("[draggable='true']") ??
+      target.closest("[data-board-draggable]");
 
-    // Don't start dragging if clicking on interactive elements
     if (isInteractiveElement) return;
 
-    // Enable drag-to-scroll for any non-interactive element within the container
     if (container.contains(target)) {
       e.preventDefault();
       setIsDragging(true);

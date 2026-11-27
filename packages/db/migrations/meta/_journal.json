@@ -246,6 +246,55 @@
       "when": 1780057951781,
       "tag": "20260529123231_DropPartnerLicenseKeyUniqueConstraint",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1788209875712,
+      "tag": "20260831205755_AddCardRelationIndexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1790111788030,
+      "tag": "20260922211628_AddBoardMembers",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1790111796287,
+      "tag": "20260922211636_BackfillBoardMembers",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794520876007,
+      "tag": "20261112220116_AddApiKeyConfigId",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794566949613,
+      "tag": "20261113104909_AddStripeSubscriptionFields",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795602275504,
+      "tag": "20261125102435_AddCardArchive",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795777115032,
+      "tag": "20261127105835_AddBoardLabels",
+      "breakpoints": true
     }
   ]
 }

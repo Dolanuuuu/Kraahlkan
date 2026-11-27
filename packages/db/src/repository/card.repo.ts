@@ -5,8 +5,12 @@ import {
   desc,
   eq,
   gt,
+  ilike,
   inArray,
+  isNotNull,
   isNull,
+  lt,
+  or,
   sql,
 } from "drizzle-orm";
 
@@ -26,6 +30,9 @@ import {
 } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
 
+// Cards that are on the board: the only ones that hold a position in a list.
+export const activeCard = sql`(${cards.deletedAt} is null and ${cards.archivedAt} is null)`;
+
 export const getCount = async (db: dbClient) => {
   const result = await db
     .select({ count: count() })
@@ -39,7 +46,7 @@ export const create = async (
   db: dbClient,
   cardInput: {
     title: string;
-    description: string;
+    description: string | null;
     createdBy: string;
     listId: number;
     workspaceId: number;
@@ -55,7 +62,7 @@ export const create = async (
         columns: {
           index: true,
         },
-        where: and(eq(cards.listId, cardInput.listId), isNull(cards.deletedAt)),
+        where: and(eq(cards.listId, cardInput.listId), activeCard),
         orderBy: desc(cards.index),
       });
 
@@ -70,7 +77,7 @@ export const create = async (
         where: and(
           eq(cards.listId, cardInput.listId),
           eq(cards.index, index),
-          isNull(cards.deletedAt),
+          activeCard,
         ),
       });
 
@@ -80,7 +87,7 @@ export const create = async (
       await tx.execute(sql`
         UPDATE card
         SET index = index + 1
-        WHERE "listId" = ${cardInput.listId} AND index >= ${index} AND "deletedAt" IS NULL;
+        WHERE "listId" = ${cardInput.listId} AND index >= ${index} AND ${activeCard};
       `);
     }
 
@@ -131,17 +138,16 @@ export const create = async (
         count: countExpr,
       })
       .from(cards)
-      .where(and(eq(cards.listId, result[0].listId), isNull(cards.deletedAt)))
+      .where(and(eq(cards.listId, result[0].listId), activeCard))
       .groupBy(cards.listId, cards.index)
       .having(gt(countExpr, 1));
 
     if (duplicateIndices.length > 0) {
-      // Compact indices for this list to sequential values (0..n-1) preserving order
       await tx.execute(sql`
         WITH ordered AS (
           SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
           FROM "card"
-          WHERE "listId" = ${result[0].listId} AND "deletedAt" IS NULL
+          WHERE "listId" = ${result[0].listId} AND ${activeCard}
         )
         UPDATE "card" c
         SET "index" = o.new_index
@@ -149,11 +155,10 @@ export const create = async (
         WHERE c.id = o.id;
       `);
 
-      // Last resort: verify fix; rollback if duplicates persist
       const postFixDupes = await tx
         .select({ index: cards.index, count: countExpr })
         .from(cards)
-        .where(and(eq(cards.listId, result[0].listId), isNull(cards.deletedAt)))
+        .where(and(eq(cards.listId, result[0].listId), activeCard))
         .groupBy(cards.listId, cards.index)
         .having(gt(countExpr, 1));
 
@@ -168,6 +173,127 @@ export const create = async (
   });
 };
 
+/**
+ * Labels are board-scoped (labels.boardId) but _card_labels stores only
+ * (cardId, labelId), so the database cannot reject a card being linked to a
+ * label from another board. Every writer below goes through this, which is why
+ * it lives here rather than in the routers: the permission checks upstream are
+ * all workspace-scoped, and a workspace holds many boards.
+ *
+ * A card's board is not a property of the card, it is a property of whatever
+ * list its listId currently points at, and card.update can repoint that. So the
+ * check and the insert run in one transaction with the CARD rows locked
+ * (FOR UPDATE OF card): a concurrent card move blocks until this commits.
+ *
+ * Scope of that lock, stated rather than implied: it covers card.listId
+ * changing. It does NOT lock lists, so it would not stop a writer that
+ * retargeted a list to another board without touching the card row. Nothing
+ * mutates lists.boardId today, so that path does not exist yet.
+ *
+ * Throws on any mismatch rather than filtering. A caller wanting a subset must
+ * select it before calling, so a drop is a decision rather than a side effect.
+ */
+type DbTransaction = Parameters<Parameters<dbClient["transaction"]>[0]>[0];
+
+export const cardLabelViolations = [
+  "card_not_found",
+  "label_not_found",
+  "board_mismatch",
+] as const;
+export type CardLabelViolation = (typeof cardLabelViolations)[number];
+
+/**
+ * Distinguishes the three ways a card-label link can be illegitimate. Callers
+ * map these to a status code; a bare Error left every writer that did not
+ * pre-validate reporting a client-correctable input as a 500, and reported a
+ * missing row as a board mismatch.
+ */
+export class CardLabelBoardError extends Error {
+  constructor(
+    readonly violation: CardLabelViolation,
+    readonly cardId: number,
+    readonly labelId: number,
+  ) {
+    super(
+      violation === "card_not_found"
+        ? `Card ${cardId} not found`
+        : violation === "label_not_found"
+          ? `Label ${labelId} not found`
+          : `Label ${labelId} does not belong to the board of card ${cardId}`,
+    );
+    this.name = "CardLabelBoardError";
+  }
+}
+
+export const assertCardLabelBoardsMatch = async (
+  tx: DbTransaction,
+  pairs: { cardId: number; labelId: number }[],
+) => {
+  if (!pairs.length) return;
+
+  {
+    const cardIds = [...new Set(pairs.map((pair) => pair.cardId))];
+    const labelIds = [...new Set(pairs.map((pair) => pair.labelId))];
+
+    const cardBoards = await tx
+      .select({ cardId: cards.id, boardId: lists.boardId })
+      .from(cards)
+      .innerJoin(lists, eq(cards.listId, lists.id))
+      .where(inArray(cards.id, cardIds))
+      .orderBy(cards.id)
+      .for("update", { of: cards });
+
+    const labelBoards = await tx
+      .select({ labelId: labels.id, boardId: labels.boardId })
+      .from(labels)
+      .where(inArray(labels.id, labelIds));
+
+    const boardOfCard = new Map(cardBoards.map((r) => [r.cardId, r.boardId]));
+    const boardOfLabel = new Map(
+      labelBoards.map((r) => [r.labelId, r.boardId]),
+    );
+
+    for (const pair of pairs) {
+      const cardBoardId = boardOfCard.get(pair.cardId);
+      const labelBoardId = boardOfLabel.get(pair.labelId);
+
+      // An unknown card or label fails closed: without both boards there is no
+      // evidence the link is legitimate.
+      if (cardBoardId === undefined)
+        throw new CardLabelBoardError(
+          "card_not_found",
+          pair.cardId,
+          pair.labelId,
+        );
+
+      if (labelBoardId === undefined)
+        throw new CardLabelBoardError(
+          "label_not_found",
+          pair.cardId,
+          pair.labelId,
+        );
+
+      if (cardBoardId !== labelBoardId)
+        throw new CardLabelBoardError(
+          "board_mismatch",
+          pair.cardId,
+          pair.labelId,
+        );
+    }
+  }
+};
+
+const insertCardLabelsCheckedTx = async (
+  db: dbClient,
+  pairs: { cardId: number; labelId: number }[],
+) => {
+  return db.transaction(async (tx) => {
+    await assertCardLabelBoardsMatch(tx, pairs);
+
+    return tx.insert(cardsToLabels).values(pairs).returning();
+  });
+};
+
 export const bulkCreateCardLabelRelationships = async (
   db: dbClient,
   cardLabelRelationshipInput: {
@@ -175,12 +301,9 @@ export const bulkCreateCardLabelRelationships = async (
     labelId: number;
   }[],
 ) => {
-  const result = await db
-    .insert(cardsToLabels)
-    .values(cardLabelRelationshipInput)
-    .returning();
+  if (!cardLabelRelationshipInput.length) return [];
 
-  return result;
+  return insertCardLabelsCheckedTx(db, cardLabelRelationshipInput);
 };
 
 export const bulkCreateCardWorkspaceMemberRelationships = async (
@@ -202,7 +325,7 @@ export const update = async (
   db: dbClient,
   cardInput: {
     title?: string;
-    description?: string;
+    description?: string | null;
     dueDate?: Date | null;
   },
   args: {
@@ -289,18 +412,18 @@ export const bulkCreate = async (
   cardInput: {
     publicId: string;
     title: string;
-    description: string;
+    description: string | null;
     createdBy: string;
     listId: number;
     workspaceId: number;
     index: number;
     importId?: number;
+    dueDate?: Date | null;
   }[],
 ) => {
   if (cardInput.length === 0) return [];
 
   return db.transaction(async (tx) => {
-    // Group incoming cards by list to compute safe, sequential indices per list
     const byList = new Map<number, typeof cardInput>();
     for (const item of cardInput) {
       const arr = byList.get(item.listId) ?? [];
@@ -338,19 +461,19 @@ export const bulkCreate = async (
     const allValuesToInsert: {
       publicId: string;
       title: string;
-      description: string;
+      description: string | null;
       createdBy: string;
       listId: number;
       index: number;
       cardNumber: number;
       importId?: number;
+      dueDate: Date | null;
     }[] = [];
 
-    // For each list, append incoming cards after current max index, preserving incoming order
     for (const [listId, items] of byList.entries()) {
       const last = await tx.query.cards.findFirst({
         columns: { index: true },
-        where: and(eq(cards.listId, listId), isNull(cards.deletedAt)),
+        where: and(eq(cards.listId, listId), activeCard),
         orderBy: [desc(cards.index)],
       });
 
@@ -372,6 +495,7 @@ export const bulkCreate = async (
           index: nextIndex++,
           cardNumber,
           importId: it.importId,
+          dueDate: it.dueDate ?? null,
         });
       }
     }
@@ -379,15 +503,14 @@ export const bulkCreate = async (
     const inserted = await tx
       .insert(cards)
       .values(allValuesToInsert)
-      .returning({ id: cards.id });
+      .returning({ id: cards.id, publicId: cards.publicId });
 
-    // Post-insert: compact per list if duplicates exist; then verify
     const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
     for (const listId of byList.keys()) {
       const duplicateIndices = await tx
         .select({ index: cards.index, count: countExpr })
         .from(cards)
-        .where(and(eq(cards.listId, listId), isNull(cards.deletedAt)))
+        .where(and(eq(cards.listId, listId), activeCard))
         .groupBy(cards.listId, cards.index)
         .having(gt(countExpr, 1));
 
@@ -396,7 +519,7 @@ export const bulkCreate = async (
           WITH ordered AS (
             SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
             FROM "card"
-            WHERE "listId" = ${listId} AND "deletedAt" IS NULL
+            WHERE "listId" = ${listId} AND ${activeCard}
           )
           UPDATE "card" c
           SET "index" = o.new_index
@@ -407,7 +530,7 @@ export const bulkCreate = async (
         const postFixDupes = await tx
           .select({ index: cards.index, count: countExpr })
           .from(cards)
-          .where(and(eq(cards.listId, listId), isNull(cards.deletedAt)))
+          .where(and(eq(cards.listId, listId), activeCard))
           .groupBy(cards.listId, cards.index)
           .having(gt(countExpr, 1));
 
@@ -427,13 +550,9 @@ export const createCardLabelRelationship = async (
   db: dbClient,
   cardLabelRelationshipInput: { cardId: number; labelId: number },
 ) => {
-  const [result] = await db
-    .insert(cardsToLabels)
-    .values({
-      cardId: cardLabelRelationshipInput.cardId,
-      labelId: cardLabelRelationshipInput.labelId,
-    })
-    .returning();
+  const [result] = await insertCardLabelsCheckedTx(db, [
+    cardLabelRelationshipInput,
+  ]);
 
   return result;
 };
@@ -442,10 +561,12 @@ export const bulkCreateCardLabelRelationship = async (
   db: dbClient,
   cardLabelRelationshipInput: { cardId: number; labelId: number }[],
 ) => {
-  const [result] = await db
-    .insert(cardsToLabels)
-    .values(cardLabelRelationshipInput)
-    .returning();
+  if (!cardLabelRelationshipInput.length) return undefined;
+
+  const [result] = await insertCardLabelsCheckedTx(
+    db,
+    cardLabelRelationshipInput,
+  );
 
   return result;
 };
@@ -491,6 +612,7 @@ export const getWithListAndMembersByPublicId = async (
       createdBy: true,
       cardNumber: true,
       index: true,
+      archivedAt: true,
     },
     with: {
       labels: {
@@ -572,9 +694,11 @@ export const getWithListAndMembersByPublicId = async (
                 with: {
                   members: {
                     columns: {
+                      id: true,
                       publicId: true,
                       email: true,
                       status: true,
+                      role: true,
                     },
                     with: {
                       user: {
@@ -602,6 +726,7 @@ export const getWithListAndMembersByPublicId = async (
             columns: {
               publicId: true,
               email: true,
+              status: true,
             },
             with: {
               user: {
@@ -717,7 +842,7 @@ export const reorder = async (
         id: true,
         index: true,
       },
-      where: and(eq(cards.id, args.cardId), isNull(cards.deletedAt)),
+      where: and(eq(cards.id, args.cardId), activeCard),
       with: {
         list: {
           columns: {
@@ -749,6 +874,7 @@ export const reorder = async (
               id: true,
               index: true,
             },
+            where: activeCard,
             orderBy: desc(cards.index),
             limit: 1,
           },
@@ -770,7 +896,7 @@ export const reorder = async (
       newIndex = lastCardIndex !== undefined ? lastCardIndex + 1 : 0;
     }
 
-    if (currentList.id === newList?.id) {
+    if (!newList || currentList.id === newList.id) {
       await tx.execute(sql`
         UPDATE card
         SET index =
@@ -780,25 +906,25 @@ export const reorder = async (
             WHEN ${currentIndex} > ${newIndex} AND index >= ${newIndex} AND index < ${currentIndex} THEN index + 1
             ELSE index
           END
-        WHERE "listId" = ${currentList.id} AND "deletedAt" IS NULL;
+        WHERE "listId" = ${currentList.id} AND ${activeCard};
       `);
     } else {
       await tx.execute(sql`
         UPDATE card
         SET index = index + 1
-        WHERE "listId" = ${newList?.id} AND index >= ${newIndex} AND "deletedAt" IS NULL;
+        WHERE "listId" = ${newList.id} AND index >= ${newIndex} AND ${activeCard};
       `);
 
       await tx.execute(sql`
         UPDATE card
         SET index = index - 1
-        WHERE "listId" = ${currentList.id} AND index >= ${currentIndex} AND "deletedAt" IS NULL;
+        WHERE "listId" = ${currentList.id} AND index >= ${currentIndex} AND ${activeCard};
       `);
 
       await tx.execute(sql`
         UPDATE card
-        SET "listId" = ${newList?.id}, index = ${newIndex}
-        WHERE id = ${card.id} AND "deletedAt" IS NULL;
+        SET "listId" = ${newList.id}, index = ${newIndex}
+        WHERE id = ${card.id} AND ${activeCard};
       `);
     }
 
@@ -816,14 +942,13 @@ export const reorder = async (
             cards.listId,
             [currentList.id, newList?.id].filter((id) => id !== undefined),
           ),
-          isNull(cards.deletedAt),
+          activeCard,
         ),
       )
       .groupBy(cards.listId, cards.index)
       .having(gt(countExpr, 1));
 
     if (duplicateIndices.length > 0) {
-      // Auto-heal by compacting indices for the affected list(s)
       const affectedListIds = [currentList.id, newList?.id].filter(
         (id): id is number => id !== undefined,
       );
@@ -833,7 +958,7 @@ export const reorder = async (
           WITH ordered AS (
             SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
             FROM "card"
-            WHERE "listId" = ${affectedListIds[0]} AND "deletedAt" IS NULL
+            WHERE "listId" = ${affectedListIds[0]} AND ${activeCard}
           )
           UPDATE "card" c
           SET "index" = o.new_index
@@ -846,7 +971,7 @@ export const reorder = async (
             SELECT id,
                    ROW_NUMBER() OVER (PARTITION BY "listId" ORDER BY "index", id) - 1 AS new_index
             FROM "card"
-            WHERE "listId" IN (${sql.join(affectedListIds, sql`,`)}) AND "deletedAt" IS NULL
+            WHERE "listId" IN (${sql.join(affectedListIds, sql`,`)}) AND ${activeCard}
           )
           UPDATE "card" c
           SET "index" = o.new_index
@@ -855,13 +980,10 @@ export const reorder = async (
         `);
       }
 
-      // Verify fix and rollback if necessary
       const postFixDupes = await tx
         .select({ index: cards.index, count: countExpr })
         .from(cards)
-        .where(
-          and(inArray(cards.listId, affectedListIds), isNull(cards.deletedAt)),
-        )
+        .where(and(inArray(cards.listId, affectedListIds), activeCard))
         .groupBy(cards.listId, cards.index)
         .having(gt(countExpr, 1));
 
@@ -887,6 +1009,29 @@ export const reorder = async (
   });
 };
 
+async function closeListGap(
+  tx: DbTransaction,
+  { listId, index }: { listId: number; index: number },
+) {
+  await tx.execute(sql`
+    UPDATE card
+    SET index = index - 1
+    WHERE "listId" = ${listId} AND index > ${index} AND ${activeCard};
+  `);
+
+  const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
+
+  const duplicateIndices = await tx
+    .select({ index: cards.index, count: countExpr })
+    .from(cards)
+    .where(and(eq(cards.listId, listId), activeCard))
+    .groupBy(cards.listId, cards.index)
+    .having(gt(countExpr, 1));
+
+  if (duplicateIndices.length > 0)
+    throw new Error(`Duplicate card indices found in list ${listId}`);
+}
+
 export const softDelete = async (
   db: dbClient,
   args: {
@@ -899,42 +1044,149 @@ export const softDelete = async (
     const [result] = await tx
       .update(cards)
       .set({ deletedAt: args.deletedAt, deletedBy: args.deletedBy })
-      .where(eq(cards.id, args.cardId))
+      .where(and(eq(cards.id, args.cardId), isNull(cards.deletedAt)))
       .returning({
         id: cards.id,
         listId: cards.listId,
         index: cards.index,
+        archivedAt: cards.archivedAt,
       });
 
     if (!result)
       throw new Error(`Unable to soft delete card ID ${args.cardId}`);
 
-    await tx.execute(sql`
-      UPDATE card
-      SET index = index - 1
-      WHERE "listId" = ${result.listId} AND index > ${result.index} AND "deletedAt" IS NULL;
-    `);
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: cards.index,
-        count: countExpr,
-      })
-      .from(cards)
-      .where(and(eq(cards.listId, result.listId), isNull(cards.deletedAt)))
-      .groupBy(cards.listId, cards.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      throw new Error(
-        `Duplicate indices found after soft deleting ${result.id}`,
-      );
-    }
+    if (!result.archivedAt) await closeListGap(tx, result);
 
     return result;
   });
+};
+
+export const archive = async (
+  db: dbClient,
+  args: { cardId: number; archivedAt: Date; archivedBy: string },
+) => {
+  return db.transaction(async (tx) => {
+    const [result] = await tx
+      .update(cards)
+      .set({ archivedAt: args.archivedAt, archivedBy: args.archivedBy })
+      .where(and(eq(cards.id, args.cardId), activeCard))
+      .returning({ listId: cards.listId, index: cards.index });
+
+    if (!result) return false;
+
+    await closeListGap(tx, result);
+
+    return true;
+  });
+};
+
+// Goes back to its own list, or the board's first list if that was deleted.
+export const unarchive = async (
+  db: dbClient,
+  args: { cardId: number; boardId: number; listPublicId: string },
+) => {
+  return db.transaction(async (tx) => {
+    const [list] = await tx
+      .select({ id: lists.id, publicId: lists.publicId, name: lists.name })
+      .from(lists)
+      .where(and(eq(lists.boardId, args.boardId), isNull(lists.deletedAt)))
+      .orderBy(desc(eq(lists.publicId, args.listPublicId)), asc(lists.index))
+      .limit(1)
+      .for("update");
+
+    if (!list) return null;
+
+    const [last] = await tx
+      .select({ index: cards.index })
+      .from(cards)
+      .where(and(eq(cards.listId, list.id), activeCard))
+      .orderBy(desc(cards.index))
+      .limit(1);
+
+    const [card] = await tx
+      .update(cards)
+      .set({
+        archivedAt: null,
+        archivedBy: null,
+        listId: list.id,
+        index: last ? last.index + 1 : 0,
+      })
+      .where(
+        and(
+          eq(cards.id, args.cardId),
+          isNull(cards.deletedAt),
+          isNotNull(cards.archivedAt),
+        ),
+      )
+      .returning({ id: cards.id });
+
+    return card ? list : null;
+  });
+};
+
+export const getArchivedByBoardId = async (
+  db: dbClient,
+  boardId: number,
+  args: {
+    limit: number;
+    search?: string;
+    cursor?: { archivedAt: Date; publicId: string };
+  },
+) => {
+  const rows = await db.query.cards.findMany({
+    columns: {
+      publicId: true,
+      title: true,
+      cardNumber: true,
+      createdBy: true,
+      archivedAt: true,
+    },
+    with: {
+      archivedBy: { columns: { name: true } },
+      labels: {
+        with: {
+          label: { columns: { publicId: true, name: true, colourCode: true } },
+        },
+      },
+      list: { columns: { publicId: true, name: true } },
+    },
+    where: and(
+      isNull(cards.deletedAt),
+      isNotNull(cards.archivedAt),
+      inArray(
+        cards.listId,
+        db
+          .select({ id: lists.id })
+          .from(lists)
+          .where(eq(lists.boardId, boardId)),
+      ),
+      args.search ? ilike(cards.title, `%${args.search}%`) : undefined,
+      args.cursor
+        ? or(
+            lt(cards.archivedAt, args.cursor.archivedAt),
+            and(
+              eq(cards.archivedAt, args.cursor.archivedAt),
+              lt(cards.publicId, args.cursor.publicId),
+            ),
+          )
+        : undefined,
+    ),
+    orderBy: [desc(cards.archivedAt), desc(cards.publicId)],
+    limit: args.limit + 1,
+  });
+
+  return {
+    cards: rows.slice(0, args.limit).flatMap(({ archivedAt, ...card }) =>
+      archivedAt
+        ? {
+            ...card,
+            archivedAt,
+            labels: card.labels.map(({ label }) => label),
+          }
+        : [],
+    ),
+    hasMore: rows.length > args.limit,
+  };
 };
 
 export const softDeleteAllByListIds = async (
@@ -943,17 +1195,34 @@ export const softDeleteAllByListIds = async (
     listIds: number[];
     deletedAt: Date;
     deletedBy: string;
+    keepArchived?: boolean;
   },
 ) => {
   const updatedCards = await db
     .update(cards)
     .set({ deletedAt: args.deletedAt, deletedBy: args.deletedBy })
-    .where(and(inArray(cards.listId, args.listIds), isNull(cards.deletedAt)))
+    .where(
+      and(
+        inArray(cards.listId, args.listIds),
+        args.keepArchived ? activeCard : isNull(cards.deletedAt),
+      ),
+    )
     .returning({
       id: cards.id,
     });
 
   return updatedCards;
+};
+
+export const getAssignees = (db: dbClient, cardId: number) => {
+  return db
+    .select({ id: workspaceMembers.id, role: workspaceMembers.role })
+    .from(cardToWorkspaceMembers)
+    .innerJoin(
+      workspaceMembers,
+      eq(workspaceMembers.id, cardToWorkspaceMembers.workspaceMemberId),
+    )
+    .where(eq(cardToWorkspaceMembers.cardId, cardId));
 };
 
 export const hardDeleteCardMemberRelationship = async (
@@ -1007,11 +1276,11 @@ export const getWorkspaceAndCardIdByCardPublicId = async (
   cardPublicId: string,
 ) => {
   const result = await db.query.cards.findFirst({
-    columns: { id: true, createdBy: true },
+    columns: { id: true, createdBy: true, archivedAt: true },
     where: and(eq(cards.publicId, cardPublicId), isNull(cards.deletedAt)),
     with: {
       list: {
-        columns: { name: true, publicId: true },
+        columns: { name: true, publicId: true, boardId: true },
         with: {
           board: {
             columns: {
@@ -1019,6 +1288,7 @@ export const getWorkspaceAndCardIdByCardPublicId = async (
               workspaceId: true,
               visibility: true,
               name: true,
+              type: true,
             },
           },
         },
@@ -1030,10 +1300,13 @@ export const getWorkspaceAndCardIdByCardPublicId = async (
     ? {
         id: result.id,
         createdBy: result.createdBy,
+        archivedAt: result.archivedAt,
         workspaceId: result.list.board.workspaceId,
         workspaceVisibility: result.list.board.visibility,
         listPublicId: result.list.publicId,
         listName: result.list.name,
+        boardId: result.list.boardId,
+        boardType: result.list.board.type,
         boardPublicId: result.list.board.publicId,
         boardName: result.list.board.name,
       }

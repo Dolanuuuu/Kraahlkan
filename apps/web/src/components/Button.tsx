@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import LoadingSpinner from "./LoadingSpinner";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger" | "ghost";
+  variant?: "primary" | "secondary" | "ghost";
   size?: "xs" | "sm" | "md" | "lg";
   isLoading?: boolean;
   iconLeft?: React.ReactNode;
@@ -29,7 +29,7 @@ const Button = ({
   ...props
 }: ButtonProps) => {
   const classes = twMerge(
-    "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-light-50 shadow-sm focus-visible:outline-none",
+    "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-light-50 shadow-xs focus-visible:outline-hidden",
     size === "xs" && "text-xs px-2 py-1",
     size === "sm" && "text-xs",
     size === "lg" && "py-[0.65rem]",
@@ -46,9 +46,7 @@ const Button = ({
     variant === "primary" &&
       "bg-light-1000 dark:bg-dark-1000 dark:text-dark-50",
     variant === "secondary" &&
-      "border-[1px] border-light-600 bg-light-50 text-light-1000 dark:border-dark-600 dark:bg-dark-300 dark:text-dark-1000",
-    variant === "danger" &&
-      "dark:text-red-1000 border-[1px] border-red-600 bg-red-500 dark:border-red-600 dark:bg-red-500",
+      "border border-light-600 bg-light-50 text-light-1000 dark:border-dark-600 dark:bg-dark-300 dark:text-dark-1000",
     variant === "ghost" &&
       "bg-none text-light-1000 shadow-none hover:bg-light-300 dark:text-dark-1000 dark:hover:bg-dark-200",
     props.disabled && "opacity-60",
@@ -132,7 +130,9 @@ const Button = ({
   return (
     <button
       className={classes}
-      disabled={isLoading ?? props.disabled}
+      // `??` here would silently ignore `disabled` whenever `isLoading` is
+      // explicitly `false`
+      disabled={isLoading || props.disabled}
       {...props}
     >
       {content}

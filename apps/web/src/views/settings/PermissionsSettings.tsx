@@ -1,25 +1,31 @@
 import { t } from "@lingui/core/macro";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { PageHead } from "~/components/PageHead";
+import {
+  getGetWorkspaceQueryKey,
+  useResetWorkspaceMemberPermissions,
+} from "@kan/api-client/hooks";
+
 import Button from "~/components/Button";
 import Modal from "~/components/modal";
+import { PageHead } from "~/components/PageHead";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
-import { api } from "~/utils/api";
 import { ClearCustomPermissionsConfirmation } from "./components/ClearCustomPermissionsConfirmation";
 import { RolePermissions } from "./components/RolePermissions";
+import { SettingsRow } from "./components/SettingsRow";
 
 export default function PermissionsSettings() {
   const { workspace } = useWorkspace();
   const { openModal, isOpen, modalContentType } = useModal();
   const { showPopup } = usePopup();
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
 
   const isAdmin = workspace.role === "admin";
 
-  const resetAllOverrides = api.permission.resetWorkspaceMemberPermissions.useMutation(
-    {
+  const resetAllOverrides = useResetWorkspaceMemberPermissions({
+    mutation: {
       onSuccess: async () => {
         showPopup({
           header: t`Overrides cleared`,
@@ -27,10 +33,9 @@ export default function PermissionsSettings() {
           icon: "success",
         });
 
-        // Refresh any relevant workspace data
         if (workspace.publicId && workspace.publicId.length >= 12) {
-          await utils.workspace.byId.invalidate({
-            workspacePublicId: workspace.publicId,
+          await queryClient.invalidateQueries({
+            queryKey: getGetWorkspaceQueryKey(workspace.publicId),
           });
         }
       },
@@ -42,30 +47,28 @@ export default function PermissionsSettings() {
         });
       },
     },
-  );
+  });
 
   return (
     <>
       <PageHead title={t`Settings | Permissions`} />
 
-      <div className="mb-8 border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Workspace permissions`}
-        </h2>
-        <p className="mb-6 text-sm text-neutral-500 dark:text-dark-900">
-          {t`Configure which actions are allowed for each workspace role. These permissions apply to all members with that role.`}
-        </p>
-
-        {isAdmin ? (
+      <div className="mb-8 py-3">
+        <SettingsRow
+          title={t`Workspace permissions`}
+          description={
+            isAdmin
+              ? t`Configure which actions are allowed for each workspace role. These permissions apply to all members with that role.`
+              : t`You need to be an admin to manage workspace permissions.`
+          }
+        />
+        {isAdmin && (
           <>
             <RolePermissions />
-            <div className="mt-8">
-              <h2 className="mb-4 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-                {t`Custom permissions`}
-              </h2>
-              <p className="mb-6 text-sm text-neutral-500 dark:text-dark-900">
-                {t`Clear any custom member permissions so that all members only inherit permissions from their role defaults.`}
-              </p>
+            <SettingsRow
+              title={t`Custom permissions`}
+              description={t`Clear any custom member permissions so that all members only inherit permissions from their role defaults.`}
+            >
               <Button
                 variant="secondary"
                 size="sm"
@@ -79,12 +82,8 @@ export default function PermissionsSettings() {
               >
                 {t`Clear custom permissions`}
               </Button>
-            </div>
+            </SettingsRow>
           </>
-        ) : (
-          <p className="mt-4 text-sm text-neutral-500 dark:text-dark-900">
-            {t`You need to be an admin to manage workspace permissions.`}
-          </p>
         )}
       </div>
 
@@ -99,5 +98,3 @@ export default function PermissionsSettings() {
     </>
   );
 }
-
-

@@ -1,14 +1,26 @@
 import type { ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
-import { api } from "~/utils/api";
+import {
+  getGetWorkspacesQueryKey,
+  useGetWorkspaces,
+} from "@kan/api-client/hooks";
 
 interface WorkspaceContextProps {
   workspace: Workspace;
   isLoading: boolean;
   hasLoaded: boolean;
   switchWorkspace: (_workspace: Workspace) => void;
+  selectWorkspaceById: (publicId: string) => void;
   availableWorkspaces: Workspace[];
 }
 
@@ -58,24 +70,43 @@ export const WorkspaceProvider: React.FC<{ children: ReactNode }> = ({
   const pollAttemptsRef = React.useRef(0);
   const MAX_POLL_ATTEMPTS = 5;
 
-  const { data, isLoading, isFetching } = api.workspace.all.useQuery(
-    undefined,
-    {
+  const { data, isLoading, isFetching } = useGetWorkspaces({
+    query: {
       refetchInterval: pendingWorkspaceId ? 2000 : false,
+      select: (res) => res.data,
     },
-  );
-  const utils = api.useUtils();
+  });
+  const queryClient = useQueryClient();
 
   const switchWorkspace = (_workspace: Workspace) => {
     localStorage.setItem("workspacePublicId", _workspace.publicId);
 
     setWorkspace(_workspace);
 
-    // Refetch workspace data to ensure availableWorkspaces is up to date
-    void utils.workspace.all.refetch();
+    void queryClient.refetchQueries({ queryKey: getGetWorkspacesQueryKey() });
 
     router.push(`/boards`);
   };
+
+  // Read by selectWorkspaceById, so its identity stays stable and pages
+  // re-run their sync only when the open board or card changes.
+  const availableWorkspacesRef = useRef<Workspace[]>([]);
+
+  // Makes the workspace that owns the open board or card current, without
+  // navigating. If workspaces haven't loaded yet, the stored id is picked up
+  // when they do.
+  const selectWorkspaceById = useCallback((publicId: string) => {
+    localStorage.setItem("workspacePublicId", publicId);
+
+    const match = availableWorkspacesRef.current.find(
+      (w) => w.publicId === publicId,
+    );
+    if (!match) return;
+
+    setWorkspace((current) =>
+      current.publicId === publicId ? current : match,
+    );
+  }, []);
 
   useEffect(() => {
     if (!data?.length) {
@@ -99,7 +130,10 @@ export const WorkspaceProvider: React.FC<{ children: ReactNode }> = ({
         hasLoaded: true,
       })) as Workspace[];
 
-      if (workspaces.length) setAvailableWorkspaces(workspaces);
+      if (workspaces.length) {
+        availableWorkspacesRef.current = workspaces;
+        setAvailableWorkspaces(workspaces);
+      }
     }
 
     if (storedWorkspaceId !== null) {
@@ -117,7 +151,6 @@ export const WorkspaceProvider: React.FC<{ children: ReactNode }> = ({
             return;
           }
         } else {
-          // Clear stale workspacePublicId from localStorage
           localStorage.removeItem("workspacePublicId");
         }
       } else {
@@ -178,6 +211,7 @@ export const WorkspaceProvider: React.FC<{ children: ReactNode }> = ({
         hasLoaded,
         availableWorkspaces,
         switchWorkspace,
+        selectWorkspaceById,
       }}
     >
       {children}

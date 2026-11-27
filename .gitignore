@@ -8,6 +8,11 @@ node_modules
 # testing
 coverage
 
+# playwright
+/packages/e2e/playwright-report/
+/packages/e2e/test-results/
+/packages/e2e/blob-report/
+
 # next.js
 .next/
 out/
@@ -54,5 +59,9 @@ i18n.cache
 
 # pgdata
 /apps/web/pgdata
+/apps/api/pgdata
+
+# local scripts
+scripts/
 
 .claude

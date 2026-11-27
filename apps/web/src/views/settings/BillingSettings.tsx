@@ -1,7 +1,9 @@
 import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
-import { env } from "next-runtime-env";
 import { HiMiniArrowTopRightOnSquare } from "react-icons/hi2";
+
+import { useGetWorkspace } from "@kan/api-client/hooks";
+import { env } from "@kan/shared/env";
 
 import Button from "~/components/Button";
 import FeedbackModal from "~/components/FeedbackModal";
@@ -10,7 +12,7 @@ import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
 import { useModal } from "~/providers/modal";
 import { useWorkspace } from "~/providers/workspace";
-import { api } from "~/utils/api";
+import { SettingsRow } from "./components/SettingsRow";
 
 export default function BillingSettings() {
   const { modalContentType, isOpen } = useModal();
@@ -18,10 +20,12 @@ export default function BillingSettings() {
   const isCloud = env("NEXT_PUBLIC_KAN_ENV") === "cloud";
   const { workspace } = useWorkspace();
 
-  const { data: workspaceData } = api.workspace.byId.useQuery(
-    { workspacePublicId: workspace.publicId },
-    { enabled: !!workspace.publicId && workspace.publicId.length >= 12 },
-  );
+  const { data: workspaceData } = useGetWorkspace(workspace.publicId, {
+    query: {
+      enabled: !!workspace.publicId && workspace.publicId.length >= 12,
+      select: (res) => res.data,
+    },
+  });
 
   const subscription = workspaceData?.subscriptions.find((s) =>
     ["active", "trialing", "past_due"].includes(s.status),
@@ -46,7 +50,7 @@ export default function BillingSettings() {
 
   const handleOpenBillingPortal = async () => {
     try {
-      const response = await fetch("/api/stripe/create_billing_session", {
+      const response = await fetch("/api/v1/billing/portal-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -61,42 +65,38 @@ export default function BillingSettings() {
     <>
       <PageHead title={t`Settings | Billing`} />
 
-      <div className="border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Plan`}
-        </h2>
-        <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-          {planLabel}
-        </p>
-        {!subscription && isCloud && (
-          <div className="mb-8">
+      <div className="mb-8 divide-y divide-light-300 dark:divide-dark-200">
+        <div className="py-3">
+          <SettingsRow title={t`Plan`} description={planLabel}>
+            {!subscription && isCloud && (
+              <Button
+                size="sm"
+                onClick={() =>
+                  router.push(
+                    `/upgrade/select-plan?plan=team&workspacePublicId=${workspace.publicId}&returnUrl=${encodeURIComponent("/settings/billing")}`,
+                  )
+                }
+              >
+                {t`Choose plan`}
+              </Button>
+            )}
+          </SettingsRow>
+        </div>
+        <div className="py-3">
+          <SettingsRow
+            title={t`Billing`}
+            description={t`View and manage your billing and subscription.`}
+          >
             <Button
-              onClick={() =>
-                router.push(
-                  `/upgrade/select-plan?plan=pro&workspacePublicId=${workspace.publicId}&returnUrl=${encodeURIComponent("/settings/billing")}`,
-                )
-              }
+              size="sm"
+              variant="secondary"
+              iconRight={<HiMiniArrowTopRightOnSquare />}
+              onClick={handleOpenBillingPortal}
             >
-              {t`Choose plan`}
+              {t`Billing portal`}
             </Button>
-          </div>
-        )}
-      </div>
-
-      <div className="mb-8 border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Billing`}
-        </h2>
-        <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-          {t`View and manage your billing and subscription.`}
-        </p>
-        <Button
-          variant="primary"
-          iconRight={<HiMiniArrowTopRightOnSquare />}
-          onClick={handleOpenBillingPortal}
-        >
-          {t`Billing portal`}
-        </Button>
+          </SettingsRow>
+        </div>
       </div>
 
       {/* Global modals */}

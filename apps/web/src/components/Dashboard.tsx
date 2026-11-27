@@ -1,6 +1,5 @@
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
-import { env } from "next-runtime-env";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,13 +9,13 @@ import {
   TbLayoutSidebarRightExpand,
 } from "react-icons/tb";
 
+import { useGetUser } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
+import { env } from "@kan/shared/env";
 
 import { useClickOutside } from "~/hooks/useClickOutside";
 import { useModal } from "~/providers/modal";
-import { usePopup } from "~/providers/popup";
 import { useWorkspace, WorkspaceProvider } from "~/providers/workspace";
-import { api } from "~/utils/api";
 import { ChangePasswordFormConfirmation } from "~/views/settings/components/ChangePasswordConfirmation";
 import Button from "./Button";
 import Modal from "./modal";
@@ -50,17 +49,12 @@ export default function Dashboard({
   const { resolvedTheme } = useTheme();
   const { openModal, closeModal, modalContentType } = useModal();
   const { availableWorkspaces, hasLoaded } = useWorkspace();
-  const { showPopup } = usePopup();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const { data: session, isPending: sessionLoading } = authClient.useSession();
-  const { data: user, isLoading: userLoading } = api.user.getUser.useQuery(
-    undefined,
-    {
-      enabled: !!session?.user,
-    },
-  );
+  const { data: user, isLoading: userLoading } = useGetUser({
+    query: { enabled: !!session?.user, select: (res) => res.data },
+  });
 
   const [isSideNavOpen, setIsSideNavOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
@@ -106,40 +100,15 @@ export default function Dashboard({
     }
   });
 
+  // Router changes re-run this before a newly created workspace is in the list, so only prompt once.
+  const hasPromptedForWorkspace = useRef(false);
   useEffect(() => {
-    const partnerActivated = searchParams.get("partner_activated");
-    const partnerError = searchParams.get("partner_error");
-
-    if (partnerActivated) {
-      showPopup({
-        header: t`License activated`,
-        message: t`Your license has been activated successfully.`,
-        icon: "success",
-      });
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete("partner_activated");
-      router.replace(`?${params.toString()}`);
-    } else if (partnerError) {
-      const messages: Record<string, string> = {
-        invalid_license: t`That license key could not be found. Please contact support.`,
-        license_inactive: t`Your license is not active. Please check your account.`,
-        missing_license: t`No license key was provided. Please try activating again.`,
-      };
-      showPopup({
-        header: t`License activation failed`,
-        message:
-          messages[partnerError] ??
-          t`Something went wrong during license activation.`,
-        icon: "error",
-      });
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete("partner_error");
-      router.replace(`?${params.toString()}`);
-    }
-  }, [searchParams, showPopup, router]);
-
-  useEffect(() => {
-    if (hasLoaded && availableWorkspaces.length === 0) {
+    if (
+      hasLoaded &&
+      availableWorkspaces.length === 0 &&
+      !hasPromptedForWorkspace.current
+    ) {
+      hasPromptedForWorkspace.current = true;
       if (env("NEXT_PUBLIC_KAN_ENV") === "cloud") {
         router.push(
           `/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`,
@@ -176,16 +145,16 @@ export default function Dashboard({
           height: 100vh;
           overflow: hidden;
           min-width: 320px;
-          background-color: ${!isDarkMode ? "hsl(0deg 0% 97.3%)" : "#1c1c1c"};
+          background-color: ${!isDarkMode ? "var(--color-light-100)" : "var(--color-dark-100)"};
         }
       `}</style>
-      <div className="relative flex h-screen flex-col bg-light-50 dark:bg-dark-50 md:bg-light-100 md:p-3 md:dark:bg-dark-100">
+      <div className="relative flex h-screen flex-col bg-light-50 md:bg-light-100 md:p-3 dark:bg-dark-50 md:dark:bg-dark-100">
         {/* Mobile Header */}
-        <div className="flex h-12 items-center justify-between border-b border-light-300 bg-light-50 px-3 dark:border-dark-300 dark:bg-dark-50 md:hidden">
+        <div className="flex h-12 items-center justify-between border-b border-light-300 bg-light-50 px-3 md:hidden dark:border-dark-300 dark:bg-dark-50">
           <button
             ref={sideNavButtonRef}
             onClick={toggleSideNav}
-            className="rounded p-1.5 transition-all hover:bg-light-200 dark:hover:bg-dark-100"
+            className="rounded-sm p-1.5 transition-all hover:bg-light-200 dark:hover:bg-dark-100"
           >
             {isSideNavOpen ? (
               <TbLayoutSidebarLeftCollapse
@@ -204,7 +173,7 @@ export default function Dashboard({
             <button
               ref={rightPanelButtonRef}
               onClick={toggleRightPanel}
-              className="rounded p-1.5 transition-all hover:bg-light-200 dark:hover:bg-dark-100"
+              className="rounded-sm p-1.5 transition-all hover:bg-light-200 dark:hover:bg-dark-100"
             >
               {isRightPanelOpen ? (
                 <TbLayoutSidebarRightCollapse
@@ -245,7 +214,7 @@ export default function Dashboard({
               {hasRightPanel && rightPanel && (
                 <div
                   ref={rightPanelRef}
-                  className={`fixed right-0 top-12 z-40 h-[calc(100dvh-3rem)] w-80 transform border-l border-light-300 bg-light-200 transition-transform duration-300 ease-in-out dark:border-dark-300 dark:bg-dark-100 md:hidden ${
+                  className={`fixed top-12 right-0 z-40 h-[calc(100dvh-3rem)] w-80 transform border-l border-light-300 bg-light-200 transition-transform duration-300 ease-in-out md:hidden dark:border-dark-300 dark:bg-dark-100 ${
                     isRightPanelOpen ? "translate-x-0" : "translate-x-full"
                   }`}
                 >

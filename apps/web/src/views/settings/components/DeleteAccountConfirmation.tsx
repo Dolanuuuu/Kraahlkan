@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { authClient } from "@kan/auth/client";
@@ -8,20 +8,19 @@ import { authClient } from "@kan/auth/client";
 import Button from "~/components/Button";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
 
 export function DeleteAccountConfirmation() {
   const { closeModal } = useModal();
   const { showPopup } = usePopup();
   const router = useRouter();
 
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
 
   const [isAcknowledgmentChecked, setIsAcknowledgmentChecked] = useState(false);
 
   const deleteAccountMutation = useMutation({
     mutationFn: () => authClient.deleteUser(),
-    onSuccess: async () => {
+    onSuccess: () => {
       closeModal();
       showPopup({
         header: t`Account deleted`,
@@ -29,7 +28,7 @@ export function DeleteAccountConfirmation() {
         icon: "success",
       });
 
-      utils.invalidate();
+      void queryClient.invalidateQueries();
 
       router.push("/");
     },
@@ -49,8 +48,8 @@ export function DeleteAccountConfirmation() {
 
   return (
     <div className="p-5">
-      <div className="flex w-full flex-col justify-between pb-4">
-        <h2 className="text-md pb-4 font-medium text-neutral-900 dark:text-dark-1000">
+      <div className="flex w-full flex-col justify-between">
+        <h2 className="pb-2 text-sm font-semibold text-neutral-900 dark:text-dark-1000">
           {t`Are you sure you want to delete your account?`}
         </h2>
         <p className="mb-4 text-sm text-light-900 dark:text-dark-900">
@@ -67,7 +66,7 @@ export function DeleteAccountConfirmation() {
             name="acknowledgment"
             type="checkbox"
             aria-describedby="acknowledgment-description"
-            className="mt-2 h-[14px] w-[14px] rounded border-gray-300 bg-transparent text-indigo-600 focus:shadow-none focus:ring-0 focus:ring-offset-0"
+            className="mt-2 h-[14px] w-[14px] rounded-sm border-gray-300 bg-transparent text-indigo-600 focus:shadow-none focus:ring-0 focus:ring-offset-0"
             checked={isAcknowledgmentChecked}
             onChange={() =>
               setIsAcknowledgmentChecked(!isAcknowledgmentChecked)
@@ -83,12 +82,12 @@ export function DeleteAccountConfirmation() {
           </p>
         </div>
       </div>
-      <div className="mt-5 flex justify-end space-x-2 sm:mt-6">
-        <Button variant="secondary" onClick={() => closeModal()}>
+      <div className="mt-5 flex justify-end space-x-2">
+        <Button size="sm" variant="secondary" onClick={() => closeModal()}>
           {t`Cancel`}
         </Button>
         <Button
-          variant="danger"
+          size="sm"
           onClick={handleDeleteAccount}
           disabled={!isAcknowledgmentChecked}
           isLoading={deleteAccountMutation.isPending}

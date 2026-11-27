@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { HiXMark } from "react-icons/hi2";
 
-import type { NewListInput } from "@kan/api/types";
+import type { CreateListDto as NewListInput } from "@kan/api-client/hooks";
+import { useCreateList } from "@kan/api-client/hooks";
 import { generateUID } from "@kan/shared/utils";
 
 import Button from "~/components/Button";
@@ -11,7 +12,7 @@ import Input from "~/components/Input";
 import Toggle from "~/components/Toggle";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { api } from "~/utils/api";
+import { useBoardCache } from "~/utils/boardCache";
 
 type NewListFormInput = NewListInput & {
   isCreateAnotherEnabled: boolean;
@@ -22,6 +23,7 @@ interface QueryParams {
   members: string[];
   labels: string[];
   lists: string[];
+  cardView: "summary";
 }
 
 export function NewListForm({
@@ -34,7 +36,7 @@ export function NewListForm({
   const { closeModal } = useModal();
   const { showPopup } = usePopup();
 
-  const utils = api.useUtils();
+  const boardCache = useBoardCache();
 
   const { register, handleSubmit, reset, setValue, watch } =
     useForm<NewListFormInput>({
@@ -47,41 +49,57 @@ export function NewListForm({
 
   const isCreateAnotherEnabled = watch("isCreateAnotherEnabled");
 
-  const createList = api.list.create.useMutation({
-    onMutate: async (args) => {
-      await utils.board.byId.cancel();
+  const createList = useCreateList({
+    mutation: {
+      onMutate: async (args) => {
+        await boardCache.cancel();
 
-      const currentState = utils.board.byId.getData(queryParams);
+        const currentState = boardCache.getData(queryParams);
+        const optimisticPublicId = `PLACEHOLDER_${generateUID()}`;
 
-      utils.board.byId.setData(queryParams, (oldBoard) => {
-        if (!oldBoard) return oldBoard;
+        boardCache.setData(queryParams, (oldBoard) => {
+          if (!oldBoard) return oldBoard;
 
-        const newList = {
-          publicId: generateUID(),
-          name: args.name,
-          boardId: 1,
-          boardPublicId,
-          cards: [],
-          index: oldBoard.lists.length,
-        };
+          const newList = {
+            publicId: optimisticPublicId,
+            name: args.data.name,
+            boardId: 1,
+            boardPublicId,
+            cards: [],
+            index: oldBoard.lists.length,
+          };
 
-        const updatedLists = [...oldBoard.lists, newList];
+          const updatedLists = [...oldBoard.lists, newList];
 
-        return { ...oldBoard, lists: updatedLists };
-      });
+          return { ...oldBoard, lists: updatedLists };
+        });
 
-      return { previousState: currentState };
-    },
-    onError: (_error, _newList, context) => {
-      utils.board.byId.setData(queryParams, context?.previousState);
-      showPopup({
-        header: t`Unable to create list`,
-        message: t`Please try again later, or contact customer support.`,
-        icon: "error",
-      });
-    },
-    onSettled: async () => {
-      await utils.board.byId.invalidate(queryParams);
+        return { previousState: currentState, optimisticPublicId };
+      },
+      onSuccess: (result, _args, context) => {
+        boardCache.setData(queryParams, (oldBoard) => {
+          if (!oldBoard) return oldBoard;
+          return {
+            ...oldBoard,
+            lists: oldBoard.lists.map((list) =>
+              list.publicId === context.optimisticPublicId
+                ? { ...list, publicId: result.data.publicId }
+                : list,
+            ),
+          };
+        });
+      },
+      onError: (_error, _newList, context) => {
+        boardCache.setData(queryParams, context?.previousState);
+        showPopup({
+          header: t`Unable to create list`,
+          message: t`Please try again later, or contact customer support.`,
+          icon: "error",
+        });
+      },
+      onSettled: async () => {
+        await boardCache.invalidate(queryParams.boardPublicId);
+      },
     },
   });
 
@@ -100,8 +118,10 @@ export function NewListForm({
     });
 
     createList.mutate({
-      name: data.name,
-      boardPublicId,
+      data: {
+        name: data.name,
+        boardPublicId,
+      },
     });
   };
 
@@ -109,18 +129,18 @@ export function NewListForm({
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="px-5 pt-5">
         <div className="flex w-full items-center justify-between pb-4">
-          <h2 className="text-sm font-bold text-neutral-900 dark:text-dark-1000">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-dark-1000">
             {t`New list`}
           </h2>
           <button
             type="button"
-            className="rounded p-1 hover:bg-light-200 focus:outline-none dark:hover:bg-dark-300"
+            className="rounded-md p-1 hover:bg-light-200 focus:outline-hidden dark:hover:bg-dark-300"
             onClick={(e) => {
               e.preventDefault();
               closeModal();
             }}
           >
-            <HiXMark size={18} className="text-light-900 dark:text-dark-900" />
+            <HiXMark size={16} className="text-light-900 dark:text-dark-900" />
           </button>
         </div>
 
@@ -136,7 +156,7 @@ export function NewListForm({
           }}
         />
       </div>
-      <div className="mt-12 flex items-center justify-end space-x-4 border-t border-light-600 px-5 pb-5 pt-5 dark:border-dark-600">
+      <div className="mt-5 flex items-center justify-end space-x-4 border-t border-light-400 px-5 py-4 dark:border-dark-400">
         <Toggle
           label={t`Create another`}
           isChecked={isCreateAnotherEnabled}
@@ -147,6 +167,7 @@ export function NewListForm({
 
         <div>
           <Button
+            size="sm"
             type="submit"
             disabled={createList.isPending || !watch("name")}
           >

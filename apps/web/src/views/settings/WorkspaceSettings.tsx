@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 
-import type { Subscription } from "@kan/shared/utils";
+import { useGetWorkspace } from "@kan/api-client/hooks";
 
 import Button from "~/components/Button";
 import FeedbackModal from "~/components/FeedbackModal";
@@ -10,8 +10,8 @@ import { PageHead } from "~/components/PageHead";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useModal } from "~/providers/modal";
 import { useWorkspace } from "~/providers/workspace";
-import { api } from "~/utils/api";
 import { DeleteWorkspaceConfirmation } from "./components/DeleteWorkspaceConfirmation";
+import { SettingsRow } from "./components/SettingsRow";
 import UpdateWeekStartDayForm from "./components/UpdateWeekStartDayForm";
 import UpdateWorkspaceDescriptionForm from "./components/UpdateWorkspaceDescriptionForm";
 import UpdateWorkspaceEmailVisibilityForm from "./components/UpdateWorkspaceEmailVisibilityForm";
@@ -22,80 +22,75 @@ export default function WorkspaceSettings() {
   const { modalContentType, openModal, isOpen } = useModal();
   const { workspace } = useWorkspace();
   const { canEditWorkspace } = usePermissions();
-  const { data: workspaceData } = api.workspace.byId.useQuery(
-    { workspacePublicId: workspace.publicId },
-    { enabled: !!workspace.publicId && workspace.publicId.length >= 12 },
-  );
+  const { data: workspaceData } = useGetWorkspace(workspace.publicId, {
+    query: {
+      enabled: !!workspace.publicId && workspace.publicId.length >= 12,
+      select: (res) => res.data,
+    },
+  });
 
   return (
     <>
       <PageHead title={t`Settings | Workspace`} />
 
-      <div className="mb-8 border-t border-light-300 dark:border-dark-300">
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Workspace name`}
-        </h2>
-        <UpdateWorkspaceNameForm
-          workspacePublicId={workspace.publicId}
-          workspaceName={workspace.name}
-          disabled={!canEditWorkspace}
-        />
-
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Workspace URL`}
-        </h2>
-        <UpdateWorkspaceUrlForm
-          workspacePublicId={workspace.publicId}
-          workspaceUrl={workspace.slug ?? ""}
-          workspacePlan={workspace.plan ?? "free"}
-          disabled={!canEditWorkspace}
-        />
-
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Workspace description`}
-        </h2>
-        <UpdateWorkspaceDescriptionForm
-          workspacePublicId={workspace.publicId}
-          workspaceDescription={workspace.description ?? ""}
-          disabled={!canEditWorkspace}
-        />
-
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Week start day`}
-        </h2>
-        <UpdateWeekStartDayForm
-          workspacePublicId={workspace.publicId}
-          weekStartDay={workspaceData?.weekStartDay ?? 1}
-          disabled={!canEditWorkspace}
-        />
-
-        <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-          {t`Email visibility`}
-        </h2>
-        <UpdateWorkspaceEmailVisibilityForm
-          workspacePublicId={workspace.publicId}
-          showEmailsToMembers={Boolean(
-            workspaceData?.showEmailsToMembers ?? false,
-          )}
-          disabled={!canEditWorkspace}
-        />
-
-        <div className="border-t border-light-300 dark:border-dark-300">
-          <h2 className="mb-4 mt-8 text-[14px] font-bold text-neutral-900 dark:text-dark-1000">
-            {t`Delete workspace`}
-          </h2>
-          <p className="mb-8 text-sm text-neutral-500 dark:text-dark-900">
-            {t`Once you delete your workspace, there is no going back. This action cannot be undone.`}
-          </p>
-          <div className="mt-4">
+      <div className="mb-8 divide-y divide-light-300 dark:divide-dark-200">
+        <div className="py-3">
+          <SettingsRow stacked title={t`Workspace name`}>
+            <UpdateWorkspaceNameForm
+              workspacePublicId={workspace.publicId}
+              workspaceName={workspace.name}
+              disabled={!canEditWorkspace}
+            />
+          </SettingsRow>
+          <SettingsRow stacked title={t`Workspace URL`}>
+            <UpdateWorkspaceUrlForm
+              workspacePublicId={workspace.publicId}
+              workspaceUrl={workspace.slug ?? ""}
+              workspacePlan={workspace.plan ?? "free"}
+              disabled={!canEditWorkspace}
+            />
+          </SettingsRow>
+          <SettingsRow stacked title={t`Workspace description`}>
+            <UpdateWorkspaceDescriptionForm
+              workspacePublicId={workspace.publicId}
+              workspaceDescription={workspace.description ?? ""}
+              disabled={!canEditWorkspace}
+            />
+          </SettingsRow>
+          <SettingsRow stacked title={t`Week start day`}>
+            <UpdateWeekStartDayForm
+              workspacePublicId={workspace.publicId}
+              weekStartDay={workspaceData?.weekStartDay ?? 1}
+              disabled={!canEditWorkspace}
+            />
+          </SettingsRow>
+          <SettingsRow
+            title={t`Email visibility`}
+            description={t`Allow workspace members to see each other's email addresses`}
+          >
+            <UpdateWorkspaceEmailVisibilityForm
+              workspacePublicId={workspace.publicId}
+              showEmailsToMembers={Boolean(
+                workspaceData?.showEmailsToMembers ?? false,
+              )}
+              disabled={!canEditWorkspace}
+            />
+          </SettingsRow>
+        </div>
+        <div className="py-3">
+          <SettingsRow
+            title={t`Delete workspace`}
+            description={t`Once you delete your workspace, there is no going back. This action cannot be undone.`}
+          >
             <Button
+              size="sm"
               variant="secondary"
               onClick={() => openModal("DELETE_WORKSPACE")}
               disabled={workspace.role !== "admin"}
             >
               {t`Delete workspace`}
             </Button>
-          </div>
+          </SettingsRow>
         </div>
       </div>
 
