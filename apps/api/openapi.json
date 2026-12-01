@@ -390,7 +390,7 @@
         "summary": "Get a board by public ID",
         "tags": ["Boards"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateBoard",
         "parameters": [
           {
@@ -481,12 +481,23 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Maximum number of cards to return.",
+            "description": "Maximum number of items to return.",
             "schema": {
               "minimum": 1,
               "maximum": 100,
               "default": 50,
               "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page. Omit for the first page.",
+            "schema": {
+              "minLength": 12,
+              "maxLength": 12,
+              "type": "string"
             }
           },
           {
@@ -496,28 +507,6 @@
             "description": "Only return cards whose title contains this text.",
             "schema": {
               "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursor from the previous page.",
-            "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursorPublicId",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursorPublicId from the previous page.",
-            "schema": {
-              "minLength": 12,
-              "maxLength": 12,
               "type": "string"
             }
           }
@@ -804,7 +793,7 @@
       }
     },
     "/boards/{boardPublicId}/members/{workspaceMemberPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateBoardMemberRole",
         "parameters": [
           {
@@ -931,7 +920,7 @@
       }
     },
     "/cards/{cardPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateCard",
         "parameters": [
           {
@@ -1190,7 +1179,7 @@
       }
     },
     "/cards/{cardPublicId}/comments/{commentPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateCardComment",
         "parameters": [
           {
@@ -1283,7 +1272,8 @@
     },
     "/cards/{cardPublicId}/labels/{labelPublicId}": {
       "put": {
-        "operationId": "toggleCardLabel",
+        "description": "Does nothing if the card already has the label.",
+        "operationId": "addCardLabel",
         "parameters": [
           {
             "name": "cardPublicId",
@@ -1308,7 +1298,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ToggleLabelResponseDto_Output"
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
                 }
               }
             }
@@ -1319,13 +1309,55 @@
             "bearer": []
           }
         ],
-        "summary": "Add or remove a label on a card",
+        "summary": "Add a label to a card",
+        "tags": ["Cards"]
+      },
+      "delete": {
+        "description": "Does nothing if the card doesn't have the label.",
+        "operationId": "removeCardLabel",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "labelPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a label from a card",
         "tags": ["Cards"]
       }
     },
     "/cards/{cardPublicId}/members/{workspaceMemberPublicId}": {
       "put": {
-        "operationId": "toggleCardMember",
+        "description": "Does nothing if the member is already on the card.",
+        "operationId": "addCardMember",
         "parameters": [
           {
             "name": "cardPublicId",
@@ -1350,7 +1382,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ToggleMemberResponseDto_Output"
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
                 }
               }
             }
@@ -1361,7 +1393,48 @@
             "bearer": []
           }
         ],
-        "summary": "Add or remove a member on a card",
+        "summary": "Add a member to a card",
+        "tags": ["Cards"]
+      },
+      "delete": {
+        "description": "Does nothing if the member isn't on the card.",
+        "operationId": "removeCardMember",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceMemberPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a member from a card",
         "tags": ["Cards"]
       }
     },
@@ -1381,30 +1454,19 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Maximum number of activities to return.",
+            "description": "Maximum number of items to return.",
             "schema": {
               "minimum": 1,
               "maximum": 100,
               "default": 10,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
             "name": "cursor",
             "required": false,
             "in": "query",
-            "description": "Pagination cursor: nextCursor from the previous page.",
-            "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursorPublicId",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursorPublicId from the previous page.",
+            "description": "nextCursor from the previous page. Omit for the first page.",
             "schema": {
               "minLength": 12,
               "maxLength": 12,
@@ -1440,7 +1502,7 @@
       }
     },
     "/checklists/{checklistPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateChecklist",
         "parameters": [
           {
@@ -2138,7 +2200,7 @@
       }
     },
     "/board-labels/{boardLabelPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateBoardLabel",
         "parameters": [
           {
@@ -2246,7 +2308,7 @@
         "summary": "Get a label by public ID",
         "tags": ["Labels"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateLabel",
         "parameters": [
           {
@@ -2424,7 +2486,7 @@
         "summary": "Delete a list",
         "tags": ["Lists"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateList",
         "parameters": [
           {
@@ -2554,7 +2616,7 @@
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/role": {
-      "put": {
+      "patch": {
         "operationId": "updateMemberRole",
         "parameters": [
           {
@@ -3265,7 +3327,7 @@
       }
     },
     "/users": {
-      "put": {
+      "patch": {
         "operationId": "updateUser",
         "parameters": [],
         "requestBody": {
@@ -3469,7 +3531,7 @@
       }
     },
     "/workspaces/{workspacePublicId}/webhooks/{webhookPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateWebhook",
         "parameters": [
           {
@@ -3803,7 +3865,7 @@
         "summary": "Get a workspace by public ID",
         "tags": ["Workspaces"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateWorkspace",
         "parameters": [
           {
@@ -3894,11 +3956,21 @@
             "name": "query",
             "required": true,
             "in": "query",
-            "description": "Text to search for in board and card titles.",
+            "description": "Words to search for in board names and card titles and descriptions. Also matches the start of words, part of a title, a near spelling, or a ticket ID like KAN-12.",
             "schema": {
               "minLength": 1,
               "maxLength": 100,
               "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only return boards or only cards. Omit for both.",
+            "schema": {
+              "type": "string",
+              "enum": ["board", "card"]
             }
           },
           {
@@ -3910,7 +3982,17 @@
               "minimum": 1,
               "maximum": 50,
               "default": 20,
-              "type": "number"
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page. Omit for the first page.",
+            "schema": {
+              "maxLength": 32,
+              "type": "string"
             }
           }
         ],
@@ -3920,17 +4002,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/SearchBoardResultDto"
-                      },
-                      {
-                        "$ref": "#/components/schemas/SearchCardResultDto"
-                      }
-                    ]
-                  }
+                  "$ref": "#/components/schemas/SearchResponseDto_Output"
                 }
               }
             }
@@ -4369,6 +4441,46 @@
               "additionalProperties": false
             }
           },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["invited", "active", "removed", "paused"]
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["name", "email", "image"],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": ["publicId", "email", "status", "user"],
+              "additionalProperties": false
+            },
+            "description": "Everyone assigned to a card in this response."
+          },
           "lists": {
             "type": "array",
             "items": {
@@ -4411,64 +4523,19 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
-                      "labels": {
+                      "labelPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "colourCode": {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "name", "colourCode"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's labels, found in the board's labels."
                       },
-                      "members": {
+                      "memberPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "status": {
-                              "type": "string",
-                              "enum": ["invited", "active", "removed", "paused"]
-                            },
-                            "user": {
-                              "type": "object",
-                              "properties": {
-                                "name": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "email": {
-                                  "type": "string"
-                                },
-                                "image": {
-                                  "type": "string",
-                                  "nullable": true
-                                }
-                              },
-                              "required": ["name", "email", "image"],
-                              "additionalProperties": false,
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "email", "status", "user"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's members, found in the board's members."
                       },
                       "attachments": {
                         "type": "array",
@@ -4584,8 +4651,8 @@
                       "index",
                       "cardNumber",
                       "dueDate",
-                      "labels",
-                      "members",
+                      "labelPublicIds",
+                      "memberPublicIds",
                       "attachments",
                       "checklists",
                       "comments"
@@ -4625,6 +4692,7 @@
           "assignedMemberPublicIds",
           "workspace",
           "labels",
+          "members",
           "lists",
           "allLists"
         ],
@@ -4716,21 +4784,15 @@
               "additionalProperties": false
             }
           },
-          "hasMore": {
-            "type": "boolean"
-          },
           "nextCursor": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "nextCursorPublicId": {
-            "type": "string",
+            "minLength": 12,
+            "maxLength": 12,
+            "description": "Pass as cursor to get the next page. Null on the last page.",
             "nullable": true
           }
         },
-        "required": ["cards", "hasMore", "nextCursor", "nextCursorPublicId"],
+        "required": ["cards", "nextCursor"],
         "additionalProperties": false
       },
       "UpdateBoardDto": {
@@ -4908,25 +4970,12 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
-                      "labels": {
+                      "labelPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "colourCode": {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "name", "colourCode"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's labels, found in the board's labels."
                       },
                       "attachments": {
                         "type": "array",
@@ -5007,7 +5056,7 @@
                       "description",
                       "index",
                       "dueDate",
-                      "labels",
+                      "labelPublicIds",
                       "attachments",
                       "checklists",
                       "comments"
@@ -5383,26 +5432,6 @@
           }
         },
         "required": ["publicId", "comment"],
-        "additionalProperties": false
-      },
-      "ToggleLabelResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "newLabel": {
-            "type": "boolean"
-          }
-        },
-        "required": ["newLabel"],
-        "additionalProperties": false
-      },
-      "ToggleMemberResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "newMember": {
-            "type": "boolean"
-          }
-        },
-        "required": ["newMember"],
         "additionalProperties": false
       },
       "CardDetailDto_Output": {
@@ -6162,28 +6191,15 @@
               "additionalProperties": false
             }
           },
-          "hasMore": {
-            "type": "boolean"
-          },
           "nextCursor": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "nextCursorPublicId": {
             "type": "string",
             "minLength": 12,
             "maxLength": 12,
+            "description": "Pass as cursor to get the next page. Null on the last page.",
             "nullable": true
           }
         },
-        "required": [
-          "activities",
-          "hasMore",
-          "nextCursor",
-          "nextCursorPublicId"
-        ],
+        "required": ["activities", "nextCursor"],
         "additionalProperties": false
       },
       "UpdateChecklistDto": {
@@ -6267,6 +6283,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "afterItemPublicId": {
+            "description": "Put the item straight after this item. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeItemPublicId": {
+            "description": "Put the item straight before this item. Use instead of index.",
+            "type": "string",
+            "minLength": 12
           }
         }
       },
@@ -6607,6 +6633,16 @@
           "index": {
             "description": "Zero-based position of the list on the board; 0 is leftmost.",
             "type": "number"
+          },
+          "afterListPublicId": {
+            "description": "Put the list straight after this list. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeListPublicId": {
+            "description": "Put the list straight before this list. Use instead of index.",
+            "type": "string",
+            "minLength": 12
           }
         }
       },
@@ -7191,103 +7227,6 @@
         "required": ["success"],
         "additionalProperties": false
       },
-      "SearchBoardResultDto": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "slug": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["board"]
-          }
-        },
-        "required": [
-          "publicId",
-          "title",
-          "description",
-          "slug",
-          "updatedAt",
-          "createdAt",
-          "type"
-        ]
-      },
-      "SearchCardResultDto": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "boardPublicId": {
-            "type": "string"
-          },
-          "boardName": {
-            "type": "string"
-          },
-          "listName": {
-            "type": "string"
-          },
-          "cardNumber": {
-            "type": "number",
-            "nullable": true
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["card"]
-          }
-        },
-        "required": [
-          "publicId",
-          "title",
-          "description",
-          "boardPublicId",
-          "boardName",
-          "listName",
-          "cardNumber",
-          "updatedAt",
-          "createdAt",
-          "type"
-        ]
-      },
       "WorkspaceListItemDto_Output": {
         "type": "object",
         "properties": {
@@ -7524,6 +7463,115 @@
           "members",
           "subscriptions"
         ],
+        "additionalProperties": false
+      },
+      "SearchResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["board"]
+                    },
+                    "publicId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "publicId",
+                    "title",
+                    "slug",
+                    "updatedAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["card"]
+                    },
+                    "publicId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "boardPublicId": {
+                      "type": "string"
+                    },
+                    "boardName": {
+                      "type": "string"
+                    },
+                    "listName": {
+                      "type": "string"
+                    },
+                    "cardNumber": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "publicId",
+                    "title",
+                    "boardPublicId",
+                    "boardName",
+                    "listName",
+                    "cardNumber",
+                    "updatedAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": "Best matches first."
+          },
+          "nextCursor": {
+            "description": "Pass as cursor to get the next page. Null on the last page.",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["results", "nextCursor"],
         "additionalProperties": false
       },
       "CreateWorkspaceDto": {

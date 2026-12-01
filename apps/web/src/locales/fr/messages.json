@@ -50,7 +50,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/index.tsx", 49],
-      ["src/views/card/index.tsx", 359]
+      ["src/views/card/index.tsx", 353]
     ],
     "translation": "{0} | {1}"
   },
@@ -69,7 +69,7 @@
       "0": ["day.cards.length"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 469]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 474]],
     "translation": "{0} cartes à échéance"
   },
   "mU-M00": {
@@ -96,7 +96,7 @@
       "0": ["labelPublicIds.length"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 564]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 555]],
     "translation": "{0} étiquettes"
   },
   "9x4DAL": {
@@ -105,7 +105,7 @@
       "0": ["isTemplate ? \"Template\" : \"Board\""]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 860]],
+    "origin": [["src/views/board/index.tsx", 863]],
     "translation": "{0} introuvable"
   },
   "UPYBKg": {
@@ -158,7 +158,7 @@
       "overflowCount": ["overflowCount"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 404]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 409]],
     "translation": "+ {overflowCount} de plus"
   },
   "be30i9": {
@@ -176,8 +176,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 175],
-      ["src/views/members/components/InviteMemberForm.tsx", 187]
+      ["src/views/members/components/InviteMemberForm.tsx", 176],
+      ["src/views/members/components/InviteMemberForm.tsx", 188]
     ],
     "translation": "10 $/mois"
   },
@@ -185,7 +185,7 @@
     "message": "$8/month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 187]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
     "translation": "8 $/mois"
   },
   "zMlxCA": {
@@ -232,7 +232,7 @@
     "message": "14-day free trial · cancel anytime",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 560]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 565]],
     "translation": "Essai gratuit de 14 jours · annulation à tout moment"
   },
   "M5sSHj": {
@@ -332,7 +332,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 543],
+      ["src/views/card/index.tsx", 537],
       ["src/views/public/board/CardModal.tsx", 223]
     ],
     "translation": "Activité"
@@ -389,7 +389,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 500],
+      ["src/views/board/components/CalendarView.tsx", 505],
       ["src/views/board/components/List.tsx", 173],
       ["src/views/board/components/List.tsx", 234]
     ],
@@ -469,8 +469,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/components/LabelSelector.tsx", 125],
-      ["src/views/card/components/LabelSelector.tsx", 132]
+      ["src/views/card/components/LabelSelector.tsx", 128],
+      ["src/views/card/components/LabelSelector.tsx", 135]
     ],
     "translation": "Ajouter une étiquette"
   },
@@ -482,7 +482,7 @@
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 110],
       ["src/views/board/members/index.tsx", 245],
       ["src/views/card/components/MemberSelector.tsx", 140],
-      ["src/views/members/components/InviteMemberForm.tsx", 239]
+      ["src/views/members/components/InviteMemberForm.tsx", 244]
     ],
     "translation": "Ajouter un membre"
   },
@@ -507,7 +507,7 @@
       "labelList": ["labelList"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 100]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 101]],
     "translation": "a ajouté {0} étiquettes : <0>{labelList}</0>"
   },
   "o_Okt2": {
@@ -521,35 +521,35 @@
     "message": "added a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 130]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 131]],
     "translation": "a ajouté une checklist"
   },
   "O83K21": {
     "message": "added a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 133]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 134]],
     "translation": "a ajouté un élément de checklist"
   },
   "T21jY_": {
     "message": "added a label to the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 126]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 127]],
     "translation": "a ajouté une étiquette à la carte"
   },
   "rs7L54": {
     "message": "added a member to the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 128]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 129]],
     "translation": "a ajouté un membre à la carte"
   },
   "5y6qY8": {
     "message": "added an attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 138]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 139]],
     "translation": "a ajouté une pièce jointe"
   },
   "CujNX4": {
@@ -558,7 +558,7 @@
       "0": ["truncate(filename)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 278]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 279]],
     "translation": "a ajouté une pièce jointe <0>{0}</0>"
   },
   "wakO3W": {
@@ -567,7 +567,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 208]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 209]],
     "translation": "a ajouté la checklist <0>{0}</0>"
   },
   "E0t3jO": {
@@ -576,7 +576,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 232]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 233]],
     "translation": "a ajouté l'élément de checklist <0>{0}</0>"
   },
   "b5FKyH": {
@@ -585,7 +585,7 @@
       "0": ["truncate(label)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 192]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 193]],
     "translation": "a ajouté l'étiquette <0>{0}</0>"
   },
   "pL78ec": {
@@ -602,7 +602,7 @@
       "billingType": ["billingType"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 311]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 316]],
     "translation": "L'ajout d'un nouveau membre coûtera {price} supplémentaires ({billingType}) par siège."
   },
   "D7_JvJ": {
@@ -780,7 +780,7 @@
     "message": "Anyone with this link can join your workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 286]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 291]],
     "translation": "Toute personne disposant de ce lien peut rejoindre votre espace de travail"
   },
   "OZtEcz": {
@@ -861,7 +861,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 437],
+      ["src/views/board/components/CardContextMenu.tsx", 436],
       ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Archiver la carte"
@@ -871,7 +871,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 233],
+      ["src/views/board/archived/index.tsx", 235],
       ["src/views/boards/index.tsx", 25]
     ],
     "translation": "Archivé"
@@ -881,7 +881,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 192],
+      ["src/views/board/archived/index.tsx", 194],
       ["src/views/board/components/BoardDropdown.tsx", 160]
     ],
     "translation": "Cartes archivées"
@@ -892,7 +892,7 @@
       "0": ["board?.name ?? t`Board`"]
     },
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 181]],
+    "origin": [["src/views/board/archived/index.tsx", 183]],
     "translation": "Cartes archivées | {0}"
   },
   "T5_ohn": {
@@ -906,7 +906,7 @@
     "message": "archived the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 143]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 144]],
     "translation": "a archivé la carte"
   },
   "lo8xBK": {
@@ -1017,7 +1017,7 @@
       "0": ["truncate(displayName)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 172]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 173]],
     "translation": "a assigné <0>{0}</0> à la carte"
   },
   "JUce1S": {
@@ -1034,8 +1034,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/NewCardForm.tsx", 627],
-      ["src/views/board/components/NewCardForm.tsx", 628]
+      ["src/views/board/components/NewCardForm.tsx", 618],
+      ["src/views/board/components/NewCardForm.tsx", 619]
     ],
     "translation": "Joindre des fichiers"
   },
@@ -1137,14 +1137,14 @@
     "message": "billed annually",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
     "translation": "facturé annuellement"
   },
   "-VoTOr": {
     "message": "billed monthly",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
     "translation": "facturé mensuellement"
   },
   "R-w_Va": {
@@ -1184,11 +1184,11 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 181],
-      ["src/views/board/index.tsx", 832],
+      ["src/views/board/archived/index.tsx", 183],
+      ["src/views/board/index.tsx", 835],
       ["src/views/board/members/index.tsx", 230],
-      ["src/views/card/index.tsx", 359],
-      ["src/views/public/board/index.tsx", 117]
+      ["src/views/card/index.tsx", 353],
+      ["src/views/public/board/index.tsx", 122]
     ],
     "translation": "Tableau"
   },
@@ -1253,7 +1253,7 @@
     "message": "Board name",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 850]],
+    "origin": [["src/views/board/index.tsx", 853]],
     "translation": "Nom du tableau"
   },
   "wewm3j": {
@@ -1274,7 +1274,7 @@
     "message": "Board not found",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 173]],
+    "origin": [["src/views/public/board/index.tsx", 178]],
     "translation": "Tableau introuvable"
   },
   "Mu1Zy_": {
@@ -1320,7 +1320,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 122],
-      ["src/views/public/board/index.tsx", 82]
+      ["src/views/public/board/index.tsx", 87]
     ],
     "translation": "URL du tableau copiée dans le presse-papiers"
   },
@@ -1410,7 +1410,7 @@
       "archivedByName": ["archivedByName"]
     },
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 147]],
+    "origin": [["src/views/board/archived/index.tsx", 149]],
     "translation": "par {archivedByName}"
   },
   "AjVXBS": {
@@ -1697,8 +1697,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 228],
-      ["src/views/card/index.tsx", 359]
+      ["src/views/board/archived/index.tsx", 230],
+      ["src/views/card/index.tsx", 353]
     ],
     "translation": "Carte"
   },
@@ -1714,7 +1714,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/useCardQuickActions.ts", 142],
+      ["src/views/board/useCardQuickActions.ts", 141],
       ["src/views/card/components/Dropdown.tsx", 51]
     ],
     "translation": "Carte dupliquée"
@@ -1724,7 +1724,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/useCardQuickActions.ts", 143],
+      ["src/views/board/useCardQuickActions.ts", 142],
       ["src/views/card/components/Dropdown.tsx", 53]
     ],
     "translation": "Carte dupliquée avec succès."
@@ -1740,7 +1740,7 @@
     "message": "Card moved",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 948]],
+    "origin": [["src/views/board/index.tsx", 951]],
     "translation": "Carte déplacée"
   },
   "fEY2vP": {
@@ -1748,8 +1748,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 422],
-      ["src/views/card/index.tsx", 484]
+      ["src/views/card/index.tsx", 416],
+      ["src/views/card/index.tsx", 478]
     ],
     "translation": "Carte introuvable"
   },
@@ -1758,8 +1758,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 156],
-      ["src/views/board/archived/index.tsx", 235],
+      ["src/views/board/archived/index.tsx", 158],
+      ["src/views/board/archived/index.tsx", 237],
       ["src/views/card/components/Dropdown.tsx", 192]
     ],
     "translation": "Options de la carte"
@@ -1768,7 +1768,7 @@
     "message": "Card title",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 421]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 412]],
     "translation": "Titre de la carte"
   },
   "XHTtSu": {
@@ -1783,7 +1783,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 389],
+      ["src/views/board/components/CardContextMenu.tsx", 388],
       ["src/views/card/components/Dropdown.tsx", 80],
       ["src/views/public/board/CardModal.tsx", 42]
     ],
@@ -1800,7 +1800,7 @@
     "message": "Cards you archive will appear here.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 219]],
+    "origin": [["src/views/board/archived/index.tsx", 221]],
     "translation": "Les cartes que vous archivez apparaîtront ici."
   },
   "VhMDMg": {
@@ -1836,8 +1836,8 @@
     },
     "comments": [],
     "origin": [
-      ["src/views/card/components/ActivityList.tsx", 303],
-      ["src/views/card/components/ActivityList.tsx", 317]
+      ["src/views/card/components/ActivityList.tsx", 304],
+      ["src/views/card/components/ActivityList.tsx", 318]
     ],
     "translation": "a modifié la date d'échéance en <0>{formattedDate}</0>"
   },
@@ -1845,7 +1845,7 @@
     "message": "Changelog",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 184]],
+    "origin": [["src/components/UserMenu.tsx", 186]],
     "translation": "Journal des modifications"
   },
   "pFGfsR": {
@@ -1896,7 +1896,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 348],
+      ["src/views/members/components/InviteMemberForm.tsx", 353],
       ["src/views/settings/BillingSettings.tsx", 80]
     ],
     "translation": "Choisir un forfait"
@@ -1960,11 +1960,11 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/Dashboard.tsx", 250],
+      ["src/components/Dashboard.tsx", 269],
       ["src/components/WhatsNew.tsx", 116],
-      ["src/views/board/components/NewCardForm.tsx", 432],
+      ["src/views/board/components/NewCardForm.tsx", 423],
       ["src/views/boards/components/BoardLabels.tsx", 262],
-      ["src/views/card/index.tsx", 413],
+      ["src/views/card/index.tsx", 407],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
       ["src/views/settings/components/NewApiKeyModal.tsx", 132]
@@ -2053,7 +2053,7 @@
     "message": "completed a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 135]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 136]],
     "translation": "a terminé un élément de checklist"
   },
   "29sSki": {
@@ -2062,7 +2062,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 249]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 250]],
     "translation": "a terminé l'élément de checklist <0>{0}</0>"
   },
   "tOZp9v": {
@@ -2240,14 +2240,14 @@
     "message": "Copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 282]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
     "translation": "Copié"
   },
   "he3ygx": {
     "message": "Copy",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 282]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
     "translation": "Copier"
   },
   "5RkSzq": {
@@ -2262,7 +2262,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 396],
+      ["src/views/board/components/CardContextMenu.tsx", 395],
       ["src/views/card/components/Dropdown.tsx", 113]
     ],
     "translation": "Copier le lien de la carte"
@@ -2317,7 +2317,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 413],
+      ["src/views/board/components/CardContextMenu.tsx", 412],
       ["src/views/card/components/Dropdown.tsx", 120]
     ],
     "translation": "Copier l'ID du ticket"
@@ -2346,7 +2346,7 @@
     "comments": [],
     "origin": [
       ["src/components/LabelForm.tsx", 228],
-      ["src/views/board/components/NewCardForm.tsx", 659],
+      ["src/views/board/components/NewCardForm.tsx", 650],
       ["src/views/board/components/NewListForm.tsx", 161]
     ],
     "translation": "Créer un autre"
@@ -2362,7 +2362,7 @@
     "message": "Create card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 670]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 661]],
     "translation": "Créer une carte"
   },
   "d33Usy": {
@@ -2376,7 +2376,7 @@
     "message": "Create invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 332]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
     "translation": "Créer un lien d'invitation"
   },
   "QtACvI": {
@@ -2428,9 +2428,9 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 263],
-      ["src/views/board/components/NewCardForm.tsx", 526],
-      ["src/views/card/components/LabelSelector.tsx", 111]
+      ["src/views/board/components/CardContextMenu.tsx", 265],
+      ["src/views/board/components/NewCardForm.tsx", 517],
+      ["src/views/card/components/LabelSelector.tsx", 114]
     ],
     "translation": "Créer une nouvelle étiquette"
   },
@@ -2439,8 +2439,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 158],
-      ["src/views/board/index.tsx", 1013]
+      ["src/views/board/index.tsx", 159],
+      ["src/views/board/index.tsx", 1016]
     ],
     "translation": "Créer une nouvelle liste"
   },
@@ -2479,7 +2479,7 @@
     "message": "created the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 122]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 123]],
     "translation": "a créé la carte"
   },
   "J5nbej": {
@@ -2620,7 +2620,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 72],
+      ["src/components/UserMenu.tsx", 74],
       ["src/views/home/components/Footer.tsx", 18]
     ],
     "translation": "Sombre"
@@ -2629,7 +2629,7 @@
     "message": "Deactivate invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 332]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
     "translation": "Désactiver le lien d'invitation"
   },
   "bKzM8L": {
@@ -2689,8 +2689,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 104],
-      ["src/views/board/components/CardContextMenu.tsx", 446],
+      ["src/views/board/archived/index.tsx", 106],
+      ["src/views/board/components/CardContextMenu.tsx", 445],
       ["src/views/card/components/Dropdown.tsx", 177]
     ],
     "translation": "Supprimer la carte"
@@ -2747,14 +2747,14 @@
     "message": "deleted a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 132]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 133]],
     "translation": "a supprimé une checklist"
   },
   "W5r8Qh": {
     "message": "deleted a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 137]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 138]],
     "translation": "a supprimé un élément de checklist"
   },
   "BMkVQ3": {
@@ -2763,7 +2763,7 @@
       "0": ["truncate(fromTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 224]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 225]],
     "translation": "a supprimé la checklist <0>{0}</0>"
   },
   "CHZ1jC": {
@@ -2772,7 +2772,7 @@
       "0": ["truncate(fromTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 267]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 268]],
     "translation": "a supprimé l'élément de checklist <0>{0}</0>"
   },
   "f8fH8W": {
@@ -2889,7 +2889,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 195],
+      ["src/components/UserMenu.tsx", 197],
       ["src/views/boards/components/TemplateBoards.tsx", 24],
       ["src/views/boards/components/TemplateBoards.tsx", 30],
       ["src/views/boards/components/TemplateBoards.tsx", 43],
@@ -2931,9 +2931,9 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 297],
+      ["src/views/board/components/CardContextMenu.tsx", 296],
       ["src/views/board/components/Filters.tsx", 190],
-      ["src/views/board/components/NewCardForm.tsx", 581],
+      ["src/views/board/components/NewCardForm.tsx", 572],
       ["src/views/card/index.tsx", 146]
     ],
     "translation": "Date d'échéance"
@@ -2981,7 +2981,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 428],
+      ["src/views/board/components/CardContextMenu.tsx", 427],
       ["src/views/card/components/Dropdown.tsx", 140]
     ],
     "translation": "Dupliquer la carte"
@@ -3092,7 +3092,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 254],
+      ["src/views/members/components/InviteMemberForm.tsx", 259],
       ["src/views/settings/AccountSettings.tsx", 40]
     ],
     "translation": "E-mail"
@@ -3242,7 +3242,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/components/NewBoardForm.tsx", 88],
-      ["src/views/members/components/InviteMemberForm.tsx", 222]
+      ["src/views/members/components/InviteMemberForm.tsx", 223]
     ],
     "translation": "Erreur"
   },
@@ -3266,14 +3266,14 @@
     "message": "Error creating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 142]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 143]],
     "translation": "Erreur lors de la création du lien d'invitation"
   },
   "USVCGU": {
     "message": "Error deactivating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 158]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 159]],
     "translation": "Erreur lors de la désactivation du lien d'invitation"
   },
   "bqAQaT": {
@@ -3320,8 +3320,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 103],
-      ["src/views/members/components/InviteMemberForm.tsx", 119]
+      ["src/views/members/components/InviteMemberForm.tsx", 104],
+      ["src/views/members/components/InviteMemberForm.tsx", 120]
     ],
     "translation": "Erreur lors de l'invitation du membre"
   },
@@ -3456,7 +3456,7 @@
     "message": "Failed to copy invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 223]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 224]],
     "translation": "Échec de la copie du lien d'invitation"
   },
   "53QYh8": {
@@ -3575,7 +3575,7 @@
     "comments": [],
     "origin": [
       ["src/components/FeedbackModal.tsx", 63],
-      ["src/components/UserMenu.tsx", 203]
+      ["src/components/UserMenu.tsx", 205]
     ],
     "translation": "Commentaires"
   },
@@ -3698,7 +3698,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 317],
+      ["src/views/members/components/InviteMemberForm.tsx", 322],
       ["src/views/members/index.tsx", 316]
     ],
     "translation": "Forfait gratuit"
@@ -3778,7 +3778,7 @@
     "message": "Get started by creating a new list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 995]],
+    "origin": [["src/views/board/index.tsx", 998]],
     "translation": "Commencez en créant une nouvelle liste"
   },
   "pBLnuq": {
@@ -4087,7 +4087,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 405],
+      ["src/views/board/components/CardContextMenu.tsx", 404],
       ["src/views/card/components/Dropdown.tsx", 97]
     ],
     "translation": "ID copié"
@@ -4234,7 +4234,7 @@
     "message": "Invalid email address",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 56]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 57]],
     "translation": "Adresse e-mail invalide"
   },
   "odFCYX": {
@@ -4255,21 +4255,21 @@
     "message": "Invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 272]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 277]],
     "translation": "Lien d'invitation"
   },
   "KLJ4eD": {
     "message": "Invite link copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 216]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 217]],
     "translation": "Lien d'invitation copié"
   },
   "mZGPxt": {
     "message": "Invite link copied to clipboard",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 217]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 218]],
     "translation": "Lien d'invitation copié dans le presse-papiers"
   },
   "D9ROdV": {
@@ -4286,7 +4286,7 @@
     "message": "Invite links require a Team or Pro subscription. Please upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 137]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 138]],
     "translation": "Les liens d'invitation nécessitent un abonnement Team ou Pro. Veuillez mettre à niveau votre espace de travail."
   },
   "-djOzj": {
@@ -4295,7 +4295,7 @@
     "comments": [],
     "origin": [
       ["src/views/card/components/MemberSelector.tsx", 116],
-      ["src/views/members/components/InviteMemberForm.tsx", 357]
+      ["src/views/members/components/InviteMemberForm.tsx", 362]
     ],
     "translation": "Inviter un membre"
   },
@@ -4311,7 +4311,7 @@
     "message": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 320]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 325]],
     "translation": "Inviter des membres nécessite un forfait Team. Vous serez redirigé pour mettre à niveau votre espace de travail."
   },
   "qPP4lD": {
@@ -4438,10 +4438,10 @@
       ["src/views/board/components/BoardDropdown.tsx", 182],
       ["src/views/board/components/CardContextMenu.tsx", 239],
       ["src/views/board/components/Filters.tsx", 172],
-      ["src/views/board/components/NewCardForm.tsx", 530],
+      ["src/views/board/components/NewCardForm.tsx", 521],
       ["src/views/boards/components/BoardLabels.tsx", 258],
       ["src/views/boards/components/BoardLabels.tsx", 324],
-      ["src/views/card/components/LabelSelector.tsx", 112],
+      ["src/views/card/components/LabelSelector.tsx", 115],
       ["src/views/card/index.tsx", 126]
     ],
     "translation": "Étiquettes"
@@ -4556,7 +4556,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 73],
+      ["src/components/UserMenu.tsx", 75],
       ["src/views/home/components/Footer.tsx", 17]
     ],
     "translation": "Clair"
@@ -4576,10 +4576,10 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 106],
-      ["src/views/board/components/CardContextMenu.tsx", 388],
+      ["src/views/board/components/CardContextMenu.tsx", 387],
       ["src/views/card/components/Dropdown.tsx", 78],
       ["src/views/public/board/CardModal.tsx", 40],
-      ["src/views/public/board/index.tsx", 80]
+      ["src/views/public/board/index.tsx", 85]
     ],
     "translation": "Lien copié"
   },
@@ -4588,7 +4588,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 232],
+      ["src/views/board/archived/index.tsx", 234],
       ["src/views/card/index.tsx", 117]
     ],
     "translation": "Liste"
@@ -4625,14 +4625,14 @@
     "message": "Load more",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 253]],
+    "origin": [["src/views/board/archived/index.tsx", 255]],
     "translation": "Charger plus"
   },
   "1rVAfU": {
     "message": "Load more activities",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 666]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 662]],
     "translation": "Charger plus d'activités"
   },
   "0qyZ4b": {
@@ -4648,7 +4648,7 @@
     "message": "Loading...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 666]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 662]],
     "translation": "Chargement..."
   },
   "N_bcWA": {
@@ -4662,7 +4662,7 @@
     "message": "Logout",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 209]],
+    "origin": [["src/components/UserMenu.tsx", 211]],
     "translation": "Déconnexion"
   },
   "vuxdLS": {
@@ -4716,7 +4716,7 @@
     "message": "marked a checklist item as incomplete",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 136]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 137]],
     "translation": "a marqué un élément de la checklist comme incomplet"
   },
   "jl3aEJ": {
@@ -4725,7 +4725,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 258]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 259]],
     "translation": "a marqué l'élément de checklist <0>{0}</0> comme incomplet"
   },
   "vo2a-a": {
@@ -4774,8 +4774,8 @@
     "origin": [
       ["src/views/board/members/index.tsx", 171],
       ["src/views/board/members/index.tsx", 188],
-      ["src/views/card/components/ActivityList.tsx", 53],
-      ["src/views/card/components/ActivityList.tsx", 86],
+      ["src/views/card/components/ActivityList.tsx", 54],
+      ["src/views/card/components/ActivityList.tsx", 87],
       ["src/views/members/index.tsx", 225],
       ["src/views/settings/components/RolePermissions.tsx", 22]
     ],
@@ -4802,9 +4802,9 @@
     "origin": [
       ["src/components/SideNavigation.tsx", 106],
       ["src/utils/permission-category-label.ts", 20],
-      ["src/views/board/components/CardContextMenu.tsx", 270],
+      ["src/views/board/components/CardContextMenu.tsx", 272],
       ["src/views/board/components/Filters.tsx", 163],
-      ["src/views/board/components/NewCardForm.tsx", 488],
+      ["src/views/board/components/NewCardForm.tsx", 479],
       ["src/views/card/components/MemberSelector.tsx", 117],
       ["src/views/card/index.tsx", 136],
       ["src/views/members/index.tsx", 288],
@@ -4853,7 +4853,7 @@
     "message": "monthly billing",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 176]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 177]],
     "translation": "facturation mensuelle"
   },
   "sZ_WDz": {
@@ -4874,7 +4874,7 @@
     "message": "Move to",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 345]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 344]],
     "translation": "Déplacer vers"
   },
   "51UCsN": {
@@ -4914,14 +4914,14 @@
       "1": ["truncate(toList)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 160]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 161]],
     "translation": "a déplacé la carte de <0>{0}</0> vers <1>{1}</1>"
   },
   "T7LJic": {
     "message": "moved the card to another list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 125]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 126]],
     "translation": "a déplacé la carte vers une autre liste"
   },
   "uEGGDs": {
@@ -4962,7 +4962,7 @@
     "message": "Never lose track of what's due",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 551]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 556]],
     "translation": "Ne perdez jamais de vue ce qui est dû"
   },
   "isRobC": {
@@ -4995,7 +4995,7 @@
     "message": "New card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 416]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 407]],
     "translation": "Nouvelle carte"
   },
   "cWcxrL": {
@@ -5032,7 +5032,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/NewListForm.tsx", 133],
-      ["src/views/board/index.tsx", 916]
+      ["src/views/board/index.tsx", 919]
     ],
     "translation": "Nouvelle liste"
   },
@@ -5100,7 +5100,7 @@
     "message": "Next month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 320]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 325]],
     "translation": "Mois prochain"
   },
   "HeFWjW": {
@@ -5137,7 +5137,7 @@
     "message": "No archived cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 215]],
+    "origin": [["src/views/board/archived/index.tsx", 217]],
     "translation": "Aucune carte archivée"
   },
   "Eg99Sc": {
@@ -5165,7 +5165,7 @@
     "message": "No cards due",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 506]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 511]],
     "translation": "Aucune carte à échéance"
   },
   "OpNhRn": {
@@ -5216,21 +5216,21 @@
     "message": "No lists",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 991]],
+    "origin": [["src/views/board/index.tsx", 994]],
     "translation": "Aucune liste"
   },
   "fvLNDy": {
     "message": "No lists have been created yet",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 996]],
+    "origin": [["src/views/board/index.tsx", 999]],
     "translation": "Aucune liste n'a encore été créée"
   },
   "qRyiNn": {
     "message": "No matching cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 215]],
+    "origin": [["src/views/board/archived/index.tsx", 217]],
     "translation": "Aucune carte correspondante"
   },
   "i30J2U": {
@@ -5443,7 +5443,7 @@
     "message": "Password already set",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Dashboard.tsx", 240]],
+    "origin": [["src/components/Dashboard.tsx", 259]],
     "translation": "Mot de passe déjà défini"
   },
   "IrZaAn": {
@@ -5596,7 +5596,7 @@
     "message": "Pick a date...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 324]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 323]],
     "translation": "Choisir une date…"
   },
   "Oi-J-N": {
@@ -5709,22 +5709,23 @@
       ["src/components/NewWorkspaceForm.tsx", 116],
       ["src/hooks/useCardArchive.ts", 31],
       ["src/views/board/components/BoardDropdown.tsx", 85],
-      ["src/views/board/components/NewCardForm.tsx", 210],
+      ["src/views/board/components/NewCardForm.tsx", 201],
       ["src/views/board/components/NewListForm.tsx", 96],
       ["src/views/board/components/NewTemplateForm.tsx", 71],
       ["src/views/board/components/UpdateBoardSlugForm.tsx", 79],
       ["src/views/board/components/VisibilityButton.tsx", 60],
-      ["src/views/board/index.tsx", 312],
-      ["src/views/board/index.tsx", 377],
+      ["src/views/board/index.tsx", 306],
+      ["src/views/board/index.tsx", 371],
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 42],
       [
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
         37
       ],
       ["src/views/board/members/index.tsx", 87],
-      ["src/views/board/useCardQuickActions.ts", 52],
+      ["src/views/board/useCardQuickActions.ts", 49],
       ["src/views/boards/components/ImportBoardsForm.tsx", 241],
       ["src/views/boards/components/ImportBoardsForm.tsx", 434],
+      ["src/views/card/components/ActivityList.tsx", 488],
       ["src/views/card/components/AttachmentThumbnails.tsx", 78],
       ["src/views/card/components/ChecklistItemRow.tsx", 80],
       ["src/views/card/components/ChecklistItemRow.tsx", 110],
@@ -5735,9 +5736,9 @@
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 41],
       ["src/views/card/components/DeleteCommentConfirmation.tsx", 49],
       ["src/views/card/components/DueDateSelector.tsx", 79],
-      ["src/views/card/components/LabelSelector.tsx", 80],
+      ["src/views/card/components/LabelSelector.tsx", 81],
       ["src/views/card/components/ListSelector.tsx", 60],
-      ["src/views/card/components/MemberSelector.tsx", 82],
+      ["src/views/card/components/MemberSelector.tsx", 83],
       ["src/views/card/components/NewChecklistForm.tsx", 85],
       ["src/views/card/components/NewChecklistItemForm.tsx", 108],
       ["src/views/card/components/NewCommentForm.tsx", 46],
@@ -5747,7 +5748,7 @@
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 58],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 104],
-      ["src/views/members/components/InviteMemberForm.tsx", 120],
+      ["src/views/members/components/InviteMemberForm.tsx", 121],
       ["src/views/members/index.tsx", 78],
       ["src/views/onboarding/workspace-details/index.tsx", 118],
       ["src/views/onboarding/workspace-details/index.tsx", 168],
@@ -5767,8 +5768,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 143],
-      ["src/views/members/components/InviteMemberForm.tsx", 159]
+      ["src/views/members/components/InviteMemberForm.tsx", 144],
+      ["src/views/members/components/InviteMemberForm.tsx", 160]
     ],
     "translation": "Veuillez réessayer plus tard."
   },
@@ -5783,7 +5784,7 @@
       ["src/views/card/components/Dropdown.tsx", 87],
       ["src/views/card/components/Dropdown.tsx", 106],
       ["src/views/public/board/CardModal.tsx", 49],
-      ["src/views/public/board/index.tsx", 89]
+      ["src/views/public/board/index.tsx", 94]
     ],
     "translation": "Veuillez réessayer."
   },
@@ -5801,7 +5802,7 @@
     "message": "Previous month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 303]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 308]],
     "translation": "Mois précédent"
   },
   "aHCEmh": {
@@ -5857,7 +5858,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 296],
+      ["src/views/members/components/InviteMemberForm.tsx", 301],
       ["src/views/members/index.tsx", 313]
     ],
     "translation": "Forfait Pro"
@@ -5866,7 +5867,7 @@
     "message": "Pro Plan ∞",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 308]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 313]],
     "translation": "Forfait Pro ∞"
   },
   "0rPv1T": {
@@ -5981,14 +5982,14 @@
     "message": "Remove due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 338]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 337]],
     "translation": "Supprimer la date d'échéance"
   },
   "cILfnJ": {
     "message": "Remove file",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 646]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 637]],
     "translation": "Supprimer le fichier"
   },
   "Tir5Ud": {
@@ -6019,28 +6020,28 @@
       "labelList": ["labelList"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 114]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 115]],
     "translation": "a retiré {0} étiquettes : <0>{labelList}</0>"
   },
   "kQwvU8": {
     "message": "removed a label from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 127]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 128]],
     "translation": "a retiré une étiquette de la carte"
   },
   "uck1tz": {
     "message": "removed a member from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 129]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 130]],
     "translation": "a retiré un membre de la carte"
   },
   "KEim_-": {
     "message": "removed an attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 139]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 140]],
     "translation": "a retiré une pièce jointe"
   },
   "zwTiVn": {
@@ -6049,7 +6050,7 @@
       "0": ["truncate(filename)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 288]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 289]],
     "translation": "a retiré une pièce jointe <0>{0}</0>"
   },
   "Qh7QmR": {
@@ -6065,7 +6066,7 @@
       "0": ["truncate(label)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 200]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 201]],
     "translation": "a retiré l'étiquette <0>{0}</0>"
   },
   "aHRWVI": {
@@ -6073,8 +6074,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/components/ActivityList.tsx", 142],
-      ["src/views/card/components/ActivityList.tsx", 324]
+      ["src/views/card/components/ActivityList.tsx", 143],
+      ["src/views/card/components/ActivityList.tsx", 325]
     ],
     "translation": "a retiré la date d'échéance"
   },
@@ -6082,7 +6083,7 @@
     "message": "renamed a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 131]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 132]],
     "translation": "a renommé une checklist"
   },
   "3ZjRJY": {
@@ -6091,7 +6092,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 216]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 217]],
     "translation": "a renommé la checklist <0>{0}</0>"
   },
   "NH54UR": {
@@ -6100,7 +6101,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 240]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 241]],
     "translation": "a renommé l'élément de checklist en <0>{0}</0>"
   },
   "Yx0Ud8": {
@@ -6278,14 +6279,14 @@
     "message": "Search archived cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 201]],
+    "origin": [["src/views/board/archived/index.tsx", 203]],
     "translation": "Rechercher des cartes archivées"
   },
   "wJajDN": {
     "message": "Search archived cards...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 200]],
+    "origin": [["src/views/board/archived/index.tsx", 202]],
     "translation": "Rechercher des cartes archivées..."
   },
   "SkCNhl": {
@@ -6299,7 +6300,7 @@
     "message": "Seat limit reached",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 113]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 114]],
     "translation": "Limite de sièges atteinte"
   },
   "MpFIca": {
@@ -6307,7 +6308,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 299],
+      ["src/views/members/components/InviteMemberForm.tsx", 304],
       ["src/views/members/index.tsx", 324]
     ],
     "translation": "places"
@@ -6339,7 +6340,7 @@
     "message": "See all your cards across the month, then drag and drop to reschedule. Available on paid plans.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 554]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 559]],
     "translation": "Consultez toutes vos cartes du mois, puis glissez-déposez pour reprogrammer. Disponible sur les forfaits payants."
   },
   "jzBFWO": {
@@ -6437,7 +6438,7 @@
     "message": "self-assigned the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 169]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 170]],
     "translation": "s'est auto-assigné la carte"
   },
   "GrBvv_": {
@@ -6531,7 +6532,7 @@
     "message": "set the due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 140]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 141]],
     "translation": "a défini la date d'échéance"
   },
   "JjEJSy": {
@@ -6604,7 +6605,7 @@
     "message": "Shortcuts",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 165]],
+    "origin": [["src/components/UserMenu.tsx", 167]],
     "translation": "Raccourcis"
   },
   "0XmVWH": {
@@ -6764,7 +6765,7 @@
     "message": "Some attachments failed",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 338]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 329]],
     "translation": "Certaines pièces jointes ont échoué"
   },
   "uKMhOo": {
@@ -6889,7 +6890,7 @@
     "message": "Subscription Required",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 136]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 137]],
     "translation": "Abonnement requis"
   },
   "zzDlyQ": {
@@ -6927,7 +6928,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 176],
+      ["src/components/UserMenu.tsx", 178],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 383]
     ],
     "translation": "Support"
@@ -6945,7 +6946,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 71],
+      ["src/components/UserMenu.tsx", 73],
       ["src/views/home/components/Footer.tsx", 16]
     ],
     "translation": "Système"
@@ -6962,8 +6963,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 296],
-      ["src/views/members/components/InviteMemberForm.tsx", 308],
+      ["src/views/members/components/InviteMemberForm.tsx", 301],
+      ["src/views/members/components/InviteMemberForm.tsx", 313],
       ["src/views/members/index.tsx", 315]
     ],
     "translation": "Forfait équipe"
@@ -6990,8 +6991,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 832],
-      ["src/views/board/index.tsx", 869]
+      ["src/views/board/index.tsx", 835],
+      ["src/views/board/index.tsx", 872]
     ],
     "translation": "Modèle"
   },
@@ -7156,7 +7157,7 @@
       "listName": ["listName"]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 949]],
+    "origin": [["src/views/board/index.tsx", 952]],
     "translation": "La carte se trouve maintenant dans {listName}."
   },
   "kwssev": {
@@ -7166,7 +7167,7 @@
       "failedCount": ["failedCount"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 339]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 330]],
     "translation": "La carte a été créée, mais {failedCount} pièce(s) jointe(s) sur {0} n'a/ont pas pu être téléchargée(s)."
   },
   "jlB2RY": {
@@ -7231,7 +7232,7 @@
     "message": "Theme",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 142]],
+    "origin": [["src/components/UserMenu.tsx", 144]],
     "translation": "Thème"
   },
   "Yf9FAx": {
@@ -7279,7 +7280,7 @@
     "message": "This board is private or does not exist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 176]],
+    "origin": [["src/views/public/board/index.tsx", 181]],
     "translation": "Ce tableau est privé ou n'existe pas"
   },
   "wY-6Ye": {
@@ -7293,7 +7294,7 @@
     "message": "This card is archived.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 428]],
+    "origin": [["src/views/card/index.tsx", 422]],
     "translation": "Cette carte est archivée."
   },
   "mTwGOf": {
@@ -7401,7 +7402,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 406],
+      ["src/views/board/components/CardContextMenu.tsx", 405],
       ["src/views/card/components/Dropdown.tsx", 99]
     ],
     "translation": "ID du ticket copié dans le presse-papiers"
@@ -7412,7 +7413,7 @@
     "comments": [],
     "origin": [
       ["src/components/YouTubeEmbed/EditYouTubeModal.tsx", 119],
-      ["src/views/board/components/NewCardForm.tsx", 209]
+      ["src/views/board/components/NewCardForm.tsx", 200]
     ],
     "translation": "Titre"
   },
@@ -7441,7 +7442,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 315],
+      ["src/views/board/components/CalendarView.tsx", 320],
       ["src/views/board/components/CardContextMenu.tsx", 187]
     ],
     "translation": "Aujourd'hui"
@@ -7602,7 +7603,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 408],
+      ["src/views/board/components/CardContextMenu.tsx", 407],
       ["src/views/card/components/Dropdown.tsx", 104]
     ],
     "translation": "Impossible de copier l'ID"
@@ -7613,10 +7614,10 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 110],
-      ["src/views/board/components/CardContextMenu.tsx", 391],
+      ["src/views/board/components/CardContextMenu.tsx", 390],
       ["src/views/card/components/Dropdown.tsx", 85],
       ["src/views/public/board/CardModal.tsx", 47],
-      ["src/views/public/board/index.tsx", 87]
+      ["src/views/public/board/index.tsx", 92]
     ],
     "translation": "Impossible de copier le lien"
   },
@@ -7624,7 +7625,7 @@
     "message": "Unable to create card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 207]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 198]],
     "translation": "Impossible de créer la carte"
   },
   "mHhffx": {
@@ -7718,11 +7719,18 @@
     "origin": [["src/views/card/components/Dropdown.tsx", 58]],
     "translation": "Impossible de dupliquer la carte"
   },
+  "Moured": {
+    "message": "Unable to load activities",
+    "placeholders": {},
+    "comments": [],
+    "origin": [["src/views/card/components/ActivityList.tsx", 487]],
+    "translation": "Impossible de charger les activités"
+  },
   "G_cW-p": {
     "message": "Unable to load archived cards.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 209]],
+    "origin": [["src/views/board/archived/index.tsx", 211]],
     "translation": "Impossible de charger les cartes archivées."
   },
   "d196_6": {
@@ -7820,8 +7828,8 @@
     "comments": [],
     "origin": [
       ["src/hooks/useCardArchive.ts", 27],
-      ["src/views/board/index.tsx", 376],
-      ["src/views/board/useCardQuickActions.ts", 51],
+      ["src/views/board/index.tsx", 370],
+      ["src/views/board/useCardQuickActions.ts", 48],
       ["src/views/card/index.tsx", 236]
     ],
     "translation": "Impossible de mettre à jour la carte"
@@ -7858,7 +7866,7 @@
     "message": "Unable to update labels",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/LabelSelector.tsx", 79]],
+    "origin": [["src/views/card/components/LabelSelector.tsx", 80]],
     "translation": "Impossible de mettre à jour les étiquettes"
   },
   "I0gAKM": {
@@ -7866,7 +7874,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 311],
+      ["src/views/board/index.tsx", 305],
       ["src/views/card/components/ListSelector.tsx", 59]
     ],
     "translation": "Impossible de mettre à jour la liste"
@@ -7875,7 +7883,7 @@
     "message": "Unable to update members",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/MemberSelector.tsx", 81]],
+    "origin": [["src/views/card/components/MemberSelector.tsx", 82]],
     "translation": "Impossible de mettre à jour les membres"
   },
   "GYv20o": {
@@ -7909,7 +7917,7 @@
     "message": "Unarchive",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 436]],
+    "origin": [["src/views/card/index.tsx", 430]],
     "translation": "Désarchiver"
   },
   "It4_FS": {
@@ -7924,7 +7932,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 96],
+      ["src/views/board/archived/index.tsx", 98],
       ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Désarchiver la carte"
@@ -7933,7 +7941,7 @@
     "message": "unarchived the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 144]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 145]],
     "translation": "a désarchivé la carte"
   },
   "E8zYtd": {
@@ -7942,14 +7950,14 @@
       "0": ["truncate(displayName)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 183]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 184]],
     "translation": "a retiré <0>{0}</0> de la carte"
   },
   "hAMddS": {
     "message": "unassigned themselves from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 180]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 181]],
     "translation": "s'est retiré de la carte"
   },
   "9Xigls": {
@@ -8102,28 +8110,28 @@
     "message": "updated a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 134]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 135]],
     "translation": "a mis à jour un élément de la checklist"
   },
   "tGwwnq": {
     "message": "updated the description",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 124]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 125]],
     "translation": "a mis à jour la description"
   },
   "RfgJqw": {
     "message": "updated the due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 141]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 142]],
     "translation": "a mis à jour la date d'échéance"
   },
   "V3MPSQ": {
     "message": "updated the title",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 123]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 124]],
     "translation": "a mis à jour le titre"
   },
   "zERArS": {
@@ -8132,7 +8140,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 152]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 153]],
     "translation": "a mis à jour le titre en <0>{0}</0>"
   },
   "kwkhPe": {
@@ -8140,7 +8148,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 557],
+      ["src/views/board/components/CalendarView.tsx", 562],
       ["src/views/members/index.tsx", 300],
       ["src/views/onboarding/select-plan/index.tsx", 253]
     ],
@@ -8263,7 +8271,7 @@
     "message": "User is already a member of this workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 104]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 105]],
     "translation": "L'utilisateur est déjà membre de cet espace de travail"
   },
   "vSJd18": {
@@ -8299,7 +8307,7 @@
     "message": "View only",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 145]],
+    "origin": [["src/views/public/board/index.tsx", 150]],
     "translation": "Lecture seule"
   },
   "fSf2ee": {
@@ -8314,7 +8322,7 @@
     "message": "View workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 179]],
+    "origin": [["src/views/public/board/index.tsx", 184]],
     "translation": "Voir l'espace de travail"
   },
   "2q_Q7x": {
@@ -8549,7 +8557,7 @@
     "origin": [
       ["src/components/SettingsLayout.tsx", 52],
       ["src/utils/permission-category-label.ts", 10],
-      ["src/views/public/board/index.tsx", 117],
+      ["src/views/public/board/index.tsx", 122],
       ["src/views/public/boards/index.tsx", 77]
     ],
     "translation": "Espace de travail"
@@ -8814,8 +8822,8 @@
     "origin": [
       ["src/views/board/components/List.tsx", 167],
       ["src/views/board/components/VisibilityButton.tsx", 76],
-      ["src/views/board/index.tsx", 903],
-      ["src/views/board/index.tsx", 1002],
+      ["src/views/board/index.tsx", 906],
+      ["src/views/board/index.tsx", 1005],
       ["src/views/boards/components/BoardsList.tsx", 113],
       ["src/views/boards/index.tsx", 61],
       ["src/views/boards/index.tsx", 83]
@@ -8895,14 +8903,14 @@
       "0": ["seatLimit ?? 0"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 114]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 115]],
     "translation": "Vous avez atteint votre limite de {0} sièges. Veuillez mettre à niveau votre forfait pour ajouter davantage de membres."
   },
   "8Zjc7q": {
     "message": "Your account already has a password. You can change it from your account settings.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Dashboard.tsx", 242]],
+    "origin": [["src/components/Dashboard.tsx", 261]],
     "translation": "Votre compte possède déjà un mot de passe. Vous pouvez le modifier depuis les paramètres de votre compte."
   },
   "GoDLB9": {

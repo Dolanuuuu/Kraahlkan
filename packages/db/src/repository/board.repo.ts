@@ -2,7 +2,6 @@ import {
   and,
   asc,
   count,
-  desc,
   eq,
   gte,
   inArray,
@@ -81,10 +80,9 @@ export const getAllByWorkspaceId = async (
         columns: {
           publicId: true,
           name: true,
-          index: true,
         },
         where: isNull(lists.deletedAt),
-        orderBy: [asc(lists.index)],
+        orderBy: [asc(lists.position), asc(lists.id)],
       },
       labels: {
         columns: {
@@ -119,6 +117,7 @@ export const getAllByWorkspaceId = async (
   return boardsData
     .map((board) => ({
       ...board,
+      lists: withIndex(board.lists),
       favorite: board.userFavorites.length > 0,
       userFavorites: undefined,
       boardLabels: board.boardLabels
@@ -177,6 +176,9 @@ const buildDueDateWhere = (filters: DueDateFilter[]) => {
 
   return or(...clauses);
 };
+
+const withIndex = <T extends object>(rows: T[]) =>
+  rows.map((row, index) => ({ ...row, index }));
 
 // Filters hide cards, so a card's place in the response isn't its place in the list.
 async function listIndexes(
@@ -328,7 +330,6 @@ export const getByPublicId = async (
           publicId: true,
           name: true,
           boardId: true,
-          index: true,
         },
         with: {
           cards: {
@@ -343,15 +344,7 @@ export const getByPublicId = async (
             },
             with: {
               labels: {
-                with: {
-                  label: {
-                    columns: {
-                      publicId: true,
-                      name: true,
-                      colourCode: true,
-                    },
-                  },
-                },
+                with: { label: { columns: { publicId: true } } },
               },
               members: {
                 with: {
@@ -389,20 +382,21 @@ export const getByPublicId = async (
                   columns: {
                     publicId: true,
                     name: true,
-                    index: true,
                   },
                   where: isNull(checklists.deletedAt),
-                  orderBy: asc(checklists.index),
+                  orderBy: [asc(checklists.position), asc(checklists.id)],
                   with: {
                     items: {
                       columns: {
                         publicId: true,
                         title: true,
                         completed: true,
-                        index: true,
                       },
                       where: isNull(checklistItems.deletedAt),
-                      orderBy: asc(checklistItems.index),
+                      orderBy: [
+                        asc(checklistItems.position),
+                        asc(checklistItems.id),
+                      ],
                     },
                   },
                 },
@@ -431,7 +425,7 @@ export const getByPublicId = async (
             ? inArray(lists.publicId, filters.lists)
             : undefined,
         ),
-        orderBy: [asc(lists.index)],
+        orderBy: [asc(lists.position), asc(lists.id)],
       },
       allLists: {
         columns: {
@@ -439,7 +433,7 @@ export const getByPublicId = async (
           name: true,
         },
         where: isNull(lists.deletedAt),
-        orderBy: [asc(lists.index)],
+        orderBy: [asc(lists.position), asc(lists.id)],
       },
     },
     where: and(
@@ -552,15 +546,30 @@ export const getByPublicId = async (
 
   const indexes = await listIndexes(db, board.lists, filters);
 
+  const cardMembers = new Map(
+    board.lists
+      .flatMap((list) => list.cards.flatMap((card) => card.members))
+      .map(({ member }) => member)
+      .filter((member) => member.deletedAt === null)
+      .map(({ deletedAt: _deletedAt, ...member }) => [member.publicId, member]),
+  );
+
   const formattedResult = {
     ...board,
+    members: [...cardMembers.values()],
     assignedMemberPublicIds: assignedMembers.map((member) => member.publicId),
     favorite: board.userFavorites.length > 0,
     userFavorites: undefined,
     lists: board.lists.map((list) => ({
       ...list,
+      index: board.allLists.findIndex((l) => l.publicId === list.publicId),
       cards: list.cards.map((card, index) => {
-        const { id: _id, ...cardWithoutId } = card;
+        const {
+          id: _id,
+          labels: cardLabels,
+          members: cardMembersOnCard,
+          ...cardWithoutId
+        } = card;
         return {
           ...cardWithoutId,
           index: indexes.get(card.publicId) ?? index,
@@ -572,16 +581,16 @@ export const getByPublicId = async (
             : null,
           attachments: includeCardDetails ? card.attachments : [],
           checklists: includeCardDetails
-            ? card.checklists.map((checklist) => ({
+            ? withIndex(card.checklists).map((checklist) => ({
                 ...checklist,
-                items: "items" in checklist ? checklist.items : [],
+                items: withIndex("items" in checklist ? checklist.items : []),
               }))
             : [],
           comments: includeCardDetails ? card.comments : [],
-          labels: card.labels.map((label) => label.label),
-          members: card.members
-            .map((member) => member.member)
-            .filter((member) => member.deletedAt === null),
+          labelPublicIds: cardLabels.map(({ label }) => label.publicId),
+          memberPublicIds: cardMembersOnCard
+            .filter(({ member }) => member.deletedAt === null)
+            .map(({ member }) => member.publicId),
         };
       }),
     })),
@@ -652,7 +661,6 @@ export const getBySlug = async (
           publicId: true,
           name: true,
           boardId: true,
-          index: true,
         },
         with: {
           cards: {
@@ -666,15 +674,7 @@ export const getBySlug = async (
             },
             with: {
               labels: {
-                with: {
-                  label: {
-                    columns: {
-                      publicId: true,
-                      name: true,
-                      colourCode: true,
-                    },
-                  },
-                },
+                with: { label: { columns: { publicId: true } } },
               },
               attachments: {
                 columns: {
@@ -694,20 +694,21 @@ export const getBySlug = async (
                 columns: {
                   publicId: true,
                   name: true,
-                  index: true,
                 },
                 where: isNull(checklists.deletedAt),
-                orderBy: asc(checklists.index),
+                orderBy: [asc(checklists.position), asc(checklists.id)],
                 with: {
                   items: {
                     columns: {
                       publicId: true,
                       title: true,
                       completed: true,
-                      index: true,
                     },
                     where: isNull(checklistItems.deletedAt),
-                    orderBy: asc(checklistItems.index),
+                    orderBy: [
+                      asc(checklistItems.position),
+                      asc(checklistItems.id),
+                    ],
                   },
                 },
               },
@@ -726,7 +727,7 @@ export const getBySlug = async (
             ? inArray(lists.publicId, filters.lists)
             : undefined,
         ),
-        orderBy: [asc(lists.index)],
+        orderBy: [asc(lists.position), asc(lists.id)],
       },
       allLists: {
         columns: {
@@ -734,7 +735,7 @@ export const getBySlug = async (
           name: true,
         },
         where: isNull(lists.deletedAt),
-        orderBy: [asc(lists.index)],
+        orderBy: [asc(lists.position), asc(lists.id)],
       },
     },
     where: and(
@@ -753,10 +754,15 @@ export const getBySlug = async (
     ...board,
     lists: board.lists.map((list) => ({
       ...list,
-      cards: list.cards.map((card, index) => ({
+      index: board.allLists.findIndex((l) => l.publicId === list.publicId),
+      cards: list.cards.map(({ labels: cardLabels, ...card }, index) => ({
         ...card,
         index: indexes.get(card.publicId) ?? index,
-        labels: card.labels.map((label) => label.label),
+        checklists: withIndex(card.checklists).map((checklist) => ({
+          ...checklist,
+          items: withIndex(checklist.items),
+        })),
+        labelPublicIds: cardLabels.map(({ label }) => label.publicId),
       })),
     })),
   };
@@ -780,29 +786,6 @@ export const getWithListIdsByPublicId = (
         columns: {
           id: true,
         },
-      },
-    },
-    where: eq(boards.publicId, boardPublicId),
-  });
-};
-
-export const getWithLatestListIndexByPublicId = (
-  db: dbClient,
-  boardPublicId: string,
-) => {
-  return db.query.boards.findFirst({
-    columns: {
-      id: true,
-      workspaceId: true,
-    },
-    with: {
-      lists: {
-        columns: {
-          index: true,
-        },
-        where: isNull(lists.deletedAt),
-        orderBy: [desc(lists.index)],
-        limit: 1,
       },
     },
     where: eq(boards.publicId, boardPublicId),
@@ -1001,11 +984,7 @@ export const createFromSnapshot = async (
           title: string;
           description: string | null;
           index: number;
-          labels: {
-            publicId: string;
-            name: string;
-            colourCode: string | null;
-          }[];
+          labelPublicIds: string[];
           checklists?: {
             publicId: string;
             name: string;
@@ -1083,27 +1062,26 @@ export const createFromSnapshot = async (
       }
     }
 
-    const listIndexToId = new Map<number, number>();
     const srcLists = [...args.source.lists].sort((a, b) => a.index - b.index);
-    if (srcLists.length) {
-      const insertedLists = await tx
+    const listIds = new Map<(typeof srcLists)[number], number>();
+    let listPosition: string | null = null;
+    for (const list of srcLists) {
+      listPosition = generateKeyBetween(listPosition, null);
+      const [created] = await tx
         .insert(lists)
-        .values(
-          srcLists.map((list) => ({
-            publicId: generateUID(),
-            name: list.name,
-            createdBy: args.createdBy,
-            boardId: newBoard.id,
-            index: list.index,
-          })),
-        )
-        .returning({ id: lists.id, index: lists.index });
-
-      for (const list of insertedLists) listIndexToId.set(list.index, list.id);
+        .values({
+          publicId: generateUID(),
+          name: list.name,
+          createdBy: args.createdBy,
+          boardId: newBoard.id,
+          position: listPosition,
+        })
+        .returning({ id: lists.id });
+      if (created) listIds.set(list, created.id);
     }
 
     for (const list of srcLists) {
-      const newListId = listIndexToId.get(list.index);
+      const newListId = listIds.get(list);
       if (!newListId) continue;
       const sortedCards = [...list.cards].sort((a, b) => a.index - b.index);
       let position: string | null = null;
@@ -1132,10 +1110,10 @@ export const createFromSnapshot = async (
           sourceBoardId: args.sourceBoardId,
         });
 
-        if (card.labels.length) {
+        if (card.labelPublicIds.length) {
           const cardLabels: { cardId: number; labelId: number }[] = [];
-          for (const label of card.labels) {
-            const newLabelId = labelMap.get(label.publicId);
+          for (const labelPublicId of card.labelPublicIds) {
+            const newLabelId = labelMap.get(labelPublicId);
             if (newLabelId)
               cardLabels.push({ cardId: createdCard.id, labelId: newLabelId });
           }
@@ -1158,7 +1136,9 @@ export const createFromSnapshot = async (
           const sortedChecklists = [...card.checklists].sort(
             (a, b) => a.index - b.index,
           );
+          let checklistPosition: string | null = null;
           for (const checklist of sortedChecklists) {
+            checklistPosition = generateKeyBetween(checklistPosition, null);
             const [createdChecklist] = await tx
               .insert(checklists)
               .values({
@@ -1166,7 +1146,7 @@ export const createFromSnapshot = async (
                 name: checklist.name,
                 createdBy: args.createdBy,
                 cardId: createdCard.id,
-                index: checklist.index,
+                position: checklistPosition,
               })
               .returning({ id: checklists.id });
 
@@ -1182,6 +1162,7 @@ export const createFromSnapshot = async (
             });
 
             if (checklist.items.length) {
+              let itemPosition: string | null = null;
               const itemValues = [...checklist.items]
                 .sort((a, b) => a.index - b.index)
                 .map((checklistItem) => ({
@@ -1189,7 +1170,10 @@ export const createFromSnapshot = async (
                   title: checklistItem.title,
                   createdBy: args.createdBy,
                   checklistId: createdChecklist.id,
-                  index: checklistItem.index,
+                  position: (itemPosition = generateKeyBetween(
+                    itemPosition,
+                    null,
+                  )),
                   completed: !!checklistItem.completed,
                 }));
 

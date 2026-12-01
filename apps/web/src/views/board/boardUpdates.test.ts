@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BoardDetail } from "../../utils/boardCache";
-import {
-  moveCardToTop,
-  toggleByPublicId,
-  updateCardOnBoard,
-} from "./boardUpdates";
+import { moveCardToTop, setId, updateCardOnBoard } from "./boardUpdates";
 
 const board = {
   lists: [
@@ -49,10 +45,11 @@ describe("updateCardOnBoard", () => {
   });
 });
 
-describe("toggleByPublicId", () => {
-  it("adds a missing item and removes a present one", () => {
-    const x = { publicId: "x" };
-    expect(toggleByPublicId([], x)).toEqual([x]);
-    expect(toggleByPublicId([x], { publicId: "x" })).toEqual([]);
+describe("setId", () => {
+  it("adds or removes an ID, and repeating it changes nothing", () => {
+    expect(setId(["a"], "b", true)).toEqual(["a", "b"]);
+    expect(setId(["a", "b"], "b", true)).toEqual(["a", "b"]);
+    expect(setId(["a", "b"], "a", false)).toEqual(["b"]);
+    expect(setId(["b"], "a", false)).toEqual(["b"]);
   });
 });

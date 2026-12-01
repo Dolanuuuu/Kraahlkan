@@ -1,4 +1,4 @@
-import { Body, Delete, Param, Post, Put } from "@nestjs/common";
+import { Body, Delete, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -42,7 +42,7 @@ export class ListController {
     return this.listService.delete({ listPublicId, userId: user.id });
   }
 
-  @Put(":listPublicId")
+  @Patch(":listPublicId")
   @ApiOperation({ operationId: "updateList", summary: "Update a list" })
   @ApiParam({ name: "listPublicId" })
   @ZodResponse({ status: 200, type: ListResponseDto })
@@ -51,11 +51,6 @@ export class ListController {
     @Param("listPublicId") listPublicId: string,
     @Body() input: UpdateListDto,
   ): Promise<ListResponseDto> {
-    return this.listService.update({
-      listPublicId,
-      userId: user.id,
-      name: input.name,
-      index: input.index,
-    });
+    return this.listService.update({ ...input, listPublicId, userId: user.id });
   }
 }

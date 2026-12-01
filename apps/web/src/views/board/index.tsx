@@ -85,6 +85,7 @@ import { UpdateBoardSlugForm } from "./components/UpdateBoardSlugForm";
 import ViewToggle from "./components/ViewToggle";
 import VisibilityButton from "./components/VisibilityButton";
 import { createBoardCollisionDetection } from "./dnd/collision";
+import { selectResolvedBoard } from "./resolveBoard";
 import { useCardQuickActions } from "./useCardQuickActions";
 
 interface UpdateBoardInput {
@@ -235,7 +236,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       enabled: !!boardId,
       placeholderData: keepPreviousData,
       retry: false,
-      select: (res) => res.data,
+      select: selectResolvedBoard,
     },
   });
 
@@ -281,26 +282,19 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         boardCache.setData(queryParams, (oldBoard) => {
           if (!oldBoard) return oldBoard;
 
-          const updatedLists = Array.from(oldBoard.lists);
-
-          const sourceList = updatedLists.find(
+          const moved = oldBoard.lists.find(
             (list) => list.publicId === args.listPublicId,
           );
+          const { afterListPublicId, beforeListPublicId } = args.data;
+          const lists = oldBoard.lists.filter((list) => list !== moved);
+          const anchor = lists.findIndex(
+            (list) =>
+              list.publicId === (afterListPublicId ?? beforeListPublicId),
+          );
+          if (!moved || anchor === -1) return oldBoard;
 
-          const currentIndex = sourceList?.index;
-
-          if (currentIndex === undefined) return oldBoard;
-
-          const removedList = updatedLists.splice(currentIndex, 1)[0];
-
-          if (removedList && args.data.index !== undefined) {
-            updatedLists.splice(args.data.index, 0, removedList);
-
-            return {
-              ...oldBoard,
-              lists: updatedLists,
-            };
-          }
+          lists.splice(afterListPublicId ? anchor + 1 : anchor, 0, moved);
+          return { ...oldBoard, lists };
         });
 
         return { previousState: currentState };
@@ -388,13 +382,14 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   // A label created from a card's menu is added to that card.
   const newLabelCardId = useRef<string | null>(null);
-  const { toggleLabel } = quickActions;
+  const { setLabel } = quickActions;
   useEffect(() => {
     const labelPublicId = modalStates.NEW_LABEL_CREATED as string | undefined;
     if (labelPublicId && newLabelCardId.current) {
-      toggleLabel.mutate({
+      setLabel.mutate({
         cardPublicId: newLabelCardId.current,
-        label: { publicId: labelPublicId, name: "", colourCode: null },
+        labelPublicId,
+        on: true,
       });
       clearModalState("NEW_LABEL_CREATED");
     }
@@ -587,10 +582,18 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       );
       if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
 
-      setDragListOrder(arrayMove(currentLists, oldIndex, newIndex));
+      const newOrder = arrayMove(currentLists, oldIndex, newIndex);
+      setDragListOrder(newOrder);
+      const after = newOrder[newIndex - 1]?.publicId;
+      const before = newOrder[newIndex + 1]?.publicId;
 
       updateListMutation.mutate(
-        { listPublicId: activeIdStr, data: { index: newIndex } },
+        {
+          listPublicId: activeIdStr,
+          data: after
+            ? { afterListPublicId: after }
+            : { beforeListPublicId: before },
+        },
         { onSettled: () => setDragListOrder(null) },
       );
       return;

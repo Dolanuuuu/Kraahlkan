@@ -243,11 +243,13 @@ export function CardContextMenu({
                       key={label.publicId}
                       icon={<LabelIcon colourCode={label.colourCode} />}
                       label={label.name}
-                      checked={card.labels.some(
-                        ({ publicId }) => publicId === label.publicId,
-                      )}
+                      checked={card.labelPublicIds.includes(label.publicId)}
                       onToggle={() =>
-                        actions.toggleLabel.mutate({ cardPublicId, label })
+                        actions.setLabel.mutate({
+                          cardPublicId,
+                          labelPublicId: label.publicId,
+                          on: !card.labelPublicIds.includes(label.publicId),
+                        })
                       }
                     />
                   ))}
@@ -271,23 +273,20 @@ export function CardContextMenu({
                   >
                     {getCardMemberOptions(
                       board.workspace.members,
-                      card.members.map(({ publicId }) => publicId),
+                      card.memberPublicIds,
                     ).map((option) => (
                       <CheckItem
                         key={option.key}
                         icon={option.leftIcon}
                         label={option.value}
                         checked={option.selected}
-                        onToggle={() => {
-                          const member = board.workspace.members.find(
-                            ({ publicId }) => publicId === option.key,
-                          );
-                          if (member)
-                            actions.toggleMember.mutate({
-                              cardPublicId,
-                              member,
-                            });
-                        }}
+                        onToggle={() =>
+                          actions.setMember.mutate({
+                            cardPublicId,
+                            memberPublicId: option.key,
+                            on: !option.selected,
+                          })
+                        }
                       />
                     ))}
                   </Submenu>

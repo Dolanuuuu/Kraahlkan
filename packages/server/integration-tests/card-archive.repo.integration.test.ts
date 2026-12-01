@@ -114,6 +114,7 @@ describe("card archive", () => {
       db,
       workspaceId,
       "a",
+      { limit: 20, offset: 0 },
     );
     expect(results.filter((result) => result.type === "card")).toEqual([]);
 
@@ -254,13 +255,8 @@ describe("card archive", () => {
     const first = await cardRepo.getArchivedByBoardId(db, boardId, {
       limit: 2,
     });
-    expect(first.hasMore).toBe(true);
-    const last = first.cards[1]!;
-    expect(
-      await archived({
-        cursor: { archivedAt: last.archivedAt, publicId: last.publicId },
-      }),
-    ).toEqual(["a"]);
+    expect(first.nextCursor).toBe(first.cards[1]!.publicId);
+    expect(await archived({ cursor: first.nextCursor })).toEqual(["a"]);
     expect(await archived({ search: "B" })).toEqual(["b"]);
   });
 });

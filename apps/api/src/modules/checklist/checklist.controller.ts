@@ -1,4 +1,4 @@
-import { Body, Delete, Param, Patch, Post, Put } from "@nestjs/common";
+import { Body, Delete, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -44,7 +44,7 @@ export class CardChecklistController {
 export class ChecklistController {
   constructor(private readonly checklistService: ChecklistService) {}
 
-  @Put(":checklistPublicId")
+  @Patch(":checklistPublicId")
   @ApiOperation({
     operationId: "updateChecklist",
     summary: "Update a checklist",
@@ -112,11 +112,9 @@ export class ChecklistController {
     @Body() input: UpdateChecklistItemDto,
   ): Promise<ChecklistItemResponseDto> {
     return this.checklistService.updateItem({
+      ...input,
       checklistItemPublicId,
       userId: user.id,
-      title: input.title,
-      completed: input.completed,
-      index: input.index,
     });
   }
 

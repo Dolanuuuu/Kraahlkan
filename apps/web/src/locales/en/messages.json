@@ -92,7 +92,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ]
     ],
     "translation": "{0} | {1}"
@@ -124,7 +124,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        469
+        474
       ]
     ],
     "translation": "{0} cards due"
@@ -172,7 +172,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        564
+        555
       ]
     ],
     "translation": "{0} labels"
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        860
+        863
       ]
     ],
     "translation": "{0} not found"
@@ -281,7 +281,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        404
+        409
       ]
     ],
     "translation": "+ {overflowCount} more"
@@ -309,11 +309,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        175
+        176
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$10/month"
@@ -325,7 +325,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$8/month"
@@ -395,7 +395,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        560
+        565
       ]
     ],
     "translation": "14-day free trial · cancel anytime"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        543
+        537
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -647,7 +647,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        500
+        505
       ],
       [
         "src/views/board/components/List.tsx",
@@ -781,11 +781,11 @@
     "origin": [
       [
         "src/views/card/components/LabelSelector.tsx",
-        125
+        128
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        132
+        135
       ]
     ],
     "translation": "Add label"
@@ -809,7 +809,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        239
+        244
       ]
     ],
     "translation": "Add member"
@@ -852,7 +852,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        100
+        101
       ]
     ],
     "translation": "added {0} labels: <0>{labelList}</0>"
@@ -876,7 +876,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        130
+        131
       ]
     ],
     "translation": "added a checklist"
@@ -888,7 +888,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        133
+        134
       ]
     ],
     "translation": "added a checklist item"
@@ -900,7 +900,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        126
+        127
       ]
     ],
     "translation": "added a label to the card"
@@ -912,7 +912,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        128
+        129
       ]
     ],
     "translation": "added a member to the card"
@@ -924,7 +924,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        138
+        139
       ]
     ],
     "translation": "added an attachment"
@@ -940,7 +940,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        278
+        279
       ]
     ],
     "translation": "added an attachment <0>{0}</0>"
@@ -956,7 +956,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        208
+        209
       ]
     ],
     "translation": "added checklist <0>{0}</0>"
@@ -972,7 +972,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        232
+        233
       ]
     ],
     "translation": "added checklist item <0>{0}</0>"
@@ -988,7 +988,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        192
+        193
       ]
     ],
     "translation": "added label <0>{0}</0>"
@@ -1019,7 +1019,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        311
+        316
       ]
     ],
     "translation": "Adding a new member will cost an additional {price} ({billingType}) per seat."
@@ -1320,7 +1320,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        286
+        291
       ]
     ],
     "translation": "Anyone with this link can join your workspace"
@@ -1456,7 +1456,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        437
+        436
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -1472,7 +1472,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        233
+        235
       ],
       [
         "src/views/boards/index.tsx",
@@ -1488,7 +1488,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        192
+        194
       ],
       [
         "src/views/board/components/BoardDropdown.tsx",
@@ -1508,7 +1508,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ]
     ],
     "translation": "Archived cards | {0}"
@@ -1532,7 +1532,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        143
+        144
       ]
     ],
     "translation": "archived the card"
@@ -1700,7 +1700,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        172
+        173
       ]
     ],
     "translation": "assigned <0>{0}</0> to the card"
@@ -1724,11 +1724,11 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        627
+        618
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        628
+        619
       ]
     ],
     "translation": "Attach files"
@@ -1899,7 +1899,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "billed annually"
@@ -1911,7 +1911,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "billed monthly"
@@ -1979,11 +1979,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ],
       [
         "src/views/board/index.tsx",
-        832
+        835
       ],
       [
         "src/views/board/members/index.tsx",
@@ -1991,11 +1991,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ]
     ],
     "translation": "Board"
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        850
+        853
       ]
     ],
     "translation": "Board name"
@@ -2136,7 +2136,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        173
+        178
       ]
     ],
     "translation": "Board not found"
@@ -2212,7 +2212,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        82
+        87
       ]
     ],
     "translation": "Board URL copied to clipboard"
@@ -2369,7 +2369,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        147
+        149
       ]
     ],
     "translation": "by {archivedByName}"
@@ -2857,11 +2857,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        228
+        230
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ]
     ],
     "translation": "Card"
@@ -2885,7 +2885,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        142
+        141
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2901,7 +2901,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        143
+        142
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        948
+        951
       ]
     ],
     "translation": "Card moved"
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        416
       ],
       [
         "src/views/card/index.tsx",
-        484
+        478
       ]
     ],
     "translation": "Card not found"
@@ -2957,11 +2957,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        156
+        158
       ],
       [
         "src/views/board/archived/index.tsx",
-        235
+        237
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2977,7 +2977,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        421
+        412
       ]
     ],
     "translation": "Card title"
@@ -3001,7 +3001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        389
+        388
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3033,7 +3033,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        219
+        221
       ]
     ],
     "translation": "Cards you archive will appear here."
@@ -3097,11 +3097,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        303
+        304
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        317
+        318
       ]
     ],
     "translation": "changed the due date to <0>{formattedDate}</0>"
@@ -3113,7 +3113,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        184
+        186
       ]
     ],
     "translation": "Changelog"
@@ -3198,7 +3198,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        348
+        353
       ],
       [
         "src/views/settings/BillingSettings.tsx",
@@ -3290,7 +3290,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        250
+        269
       ],
       [
         "src/components/WhatsNew.tsx",
@@ -3298,7 +3298,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        432
+        423
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        413
+        407
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3460,7 +3460,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        135
+        136
       ]
     ],
     "translation": "completed a checklist item"
@@ -3476,7 +3476,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        249
+        250
       ]
     ],
     "translation": "completed checklist item <0>{0}</0>"
@@ -3775,7 +3775,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": "Copied"
@@ -3787,7 +3787,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": "Copy"
@@ -3811,7 +3811,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        396
+        395
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3891,7 +3891,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        413
+        412
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3939,7 +3939,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        659
+        650
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -3967,7 +3967,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        670
+        661
       ]
     ],
     "translation": "Create card"
@@ -3991,7 +3991,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Create invite link"
@@ -4079,15 +4079,15 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        263
+        265
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        526
+        517
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        111
+        114
       ]
     ],
     "translation": "Create new label"
@@ -4099,11 +4099,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        158
+        159
       ],
       [
         "src/views/board/index.tsx",
-        1013
+        1016
       ]
     ],
     "translation": "Create new list"
@@ -4167,7 +4167,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        122
+        123
       ]
     ],
     "translation": "created the card"
@@ -4397,7 +4397,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        72
+        74
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -4413,7 +4413,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Deactivate invite link"
@@ -4526,11 +4526,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        104
+        106
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        446
+        445
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4626,7 +4626,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        132
+        133
       ]
     ],
     "translation": "deleted a checklist"
@@ -4638,7 +4638,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        137
+        138
       ]
     ],
     "translation": "deleted a checklist item"
@@ -4654,7 +4654,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        224
+        225
       ]
     ],
     "translation": "deleted checklist <0>{0}</0>"
@@ -4670,7 +4670,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        267
+        268
       ]
     ],
     "translation": "deleted checklist item <0>{0}</0>"
@@ -4867,7 +4867,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        195
+        197
       ],
       [
         "src/views/boards/components/TemplateBoards.tsx",
@@ -4955,7 +4955,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        297
+        296
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -4963,7 +4963,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        581
+        572
       ],
       [
         "src/views/card/index.tsx",
@@ -5040,7 +5040,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        428
+        427
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -5221,7 +5221,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        254
+        259
       ],
       [
         "src/views/settings/AccountSettings.tsx",
@@ -5454,7 +5454,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        222
+        223
       ]
     ],
     "translation": "Error"
@@ -5490,7 +5490,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        142
+        143
       ]
     ],
     "translation": "Error creating invite link"
@@ -5502,7 +5502,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        158
+        159
       ]
     ],
     "translation": "Error deactivating invite link"
@@ -5574,11 +5574,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        103
+        104
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        119
+        120
       ]
     ],
     "translation": "Error inviting member"
@@ -5782,7 +5782,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        223
+        224
       ]
     ],
     "translation": "Failed to copy invite link"
@@ -5986,7 +5986,7 @@
       ],
       [
         "src/components/UserMenu.tsx",
-        203
+        205
       ]
     ],
     "translation": "Feedback"
@@ -6192,7 +6192,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        317
+        322
       ],
       [
         "src/views/members/index.tsx",
@@ -6330,7 +6330,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        995
+        998
       ]
     ],
     "translation": "Get started by creating a new list"
@@ -6837,7 +6837,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        405
+        404
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7087,7 +7087,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        56
+        57
       ]
     ],
     "translation": "Invalid email address"
@@ -7123,7 +7123,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        272
+        277
       ]
     ],
     "translation": "Invite link"
@@ -7135,7 +7135,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        216
+        217
       ]
     ],
     "translation": "Invite link copied"
@@ -7147,7 +7147,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        217
+        218
       ]
     ],
     "translation": "Invite link copied to clipboard"
@@ -7175,7 +7175,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        137
+        138
       ]
     ],
     "translation": "Invite links require a Team or Pro subscription. Please upgrade your workspace."
@@ -7191,7 +7191,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        357
+        362
       ]
     ],
     "translation": "Invite member"
@@ -7216,7 +7216,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        320
+        325
       ]
     ],
     "translation": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace."
@@ -7435,7 +7435,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        530
+        521
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -7447,7 +7447,7 @@
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        112
+        115
       ],
       [
         "src/views/card/index.tsx",
@@ -7636,7 +7636,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        73
+        75
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -7668,7 +7668,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        388
+        387
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7680,7 +7680,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        80
+        85
       ]
     ],
     "translation": "Link copied"
@@ -7692,7 +7692,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        232
+        234
       ],
       [
         "src/views/card/index.tsx",
@@ -7756,7 +7756,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        253
+        255
       ]
     ],
     "translation": "Load more"
@@ -7768,7 +7768,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Load more activities"
@@ -7792,7 +7792,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Loading..."
@@ -7816,7 +7816,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        209
+        211
       ]
     ],
     "translation": "Logout"
@@ -7906,7 +7906,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        136
+        137
       ]
     ],
     "translation": "marked a checklist item as incomplete"
@@ -7922,7 +7922,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        258
+        259
       ]
     ],
     "translation": "marked checklist item <0>{0}</0> as incomplete"
@@ -8010,11 +8010,11 @@
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        53
+        54
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        86
+        87
       ],
       [
         "src/views/members/index.tsx",
@@ -8066,7 +8066,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        270
+        272
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -8074,7 +8074,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        488
+        479
       ],
       [
         "src/views/card/components/MemberSelector.tsx",
@@ -8158,7 +8158,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        176
+        177
       ]
     ],
     "translation": "monthly billing"
@@ -8194,7 +8194,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        345
+        344
       ]
     ],
     "translation": "Move to"
@@ -8263,7 +8263,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        160
+        161
       ]
     ],
     "translation": "moved the card from <0>{0}</0> to<1>{1}</1>"
@@ -8275,7 +8275,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        125
+        126
       ]
     ],
     "translation": "moved the card to another list"
@@ -8351,7 +8351,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        551
+        556
       ]
     ],
     "translation": "Never lose track of what's due"
@@ -8407,7 +8407,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        416
+        407
       ]
     ],
     "translation": "New card"
@@ -8471,7 +8471,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        916
+        919
       ]
     ],
     "translation": "New list"
@@ -8579,7 +8579,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        320
+        325
       ]
     ],
     "translation": "Next month"
@@ -8643,7 +8643,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": "No archived cards"
@@ -8691,7 +8691,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        506
+        511
       ]
     ],
     "translation": "No cards due"
@@ -8777,7 +8777,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        991
+        994
       ]
     ],
     "translation": "No lists"
@@ -8789,7 +8789,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        996
+        999
       ]
     ],
     "translation": "No lists have been created yet"
@@ -8801,7 +8801,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": "No matching cards"
@@ -9160,7 +9160,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        240
+        259
       ]
     ],
     "translation": "Password already set"
@@ -9412,7 +9412,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        324
+        323
       ]
     ],
     "translation": "Pick a date..."
@@ -9604,7 +9604,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        210
+        201
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -9624,11 +9624,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        312
+        306
       ],
       [
         "src/views/board/index.tsx",
-        377
+        371
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9644,7 +9644,7 @@
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        52
+        49
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
@@ -9653,6 +9653,10 @@
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
         434
+      ],
+      [
+        "src/views/card/components/ActivityList.tsx",
+        488
       ],
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
@@ -9696,7 +9700,7 @@
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        80
+        81
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -9704,7 +9708,7 @@
       ],
       [
         "src/views/card/components/MemberSelector.tsx",
-        82
+        83
       ],
       [
         "src/views/card/components/NewChecklistForm.tsx",
@@ -9744,7 +9748,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        120
+        121
       ],
       [
         "src/views/members/index.tsx",
@@ -9800,11 +9804,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        143
+        144
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        159
+        160
       ]
     ],
     "translation": "Please try again later."
@@ -9840,7 +9844,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        89
+        94
       ]
     ],
     "translation": "Please try again."
@@ -9865,7 +9869,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        303
+        308
       ]
     ],
     "translation": "Previous month"
@@ -9962,7 +9966,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/index.tsx",
@@ -9978,7 +9982,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ]
     ],
     "translation": "Pro Plan ∞"
@@ -10167,7 +10171,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        338
+        337
       ]
     ],
     "translation": "Remove due date"
@@ -10179,7 +10183,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        646
+        637
       ]
     ],
     "translation": "Remove file"
@@ -10234,7 +10238,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        114
+        115
       ]
     ],
     "translation": "removed {0} labels: <0>{labelList}</0>"
@@ -10246,7 +10250,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        127
+        128
       ]
     ],
     "translation": "removed a label from the card"
@@ -10258,7 +10262,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        129
+        130
       ]
     ],
     "translation": "removed a member from the card"
@@ -10270,7 +10274,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        139
+        140
       ]
     ],
     "translation": "removed an attachment"
@@ -10286,7 +10290,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        288
+        289
       ]
     ],
     "translation": "removed an attachment <0>{0}</0>"
@@ -10314,7 +10318,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        200
+        201
       ]
     ],
     "translation": "removed label <0>{0}</0>"
@@ -10326,11 +10330,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        142
+        143
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        324
+        325
       ]
     ],
     "translation": "removed the due date"
@@ -10342,7 +10346,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        131
+        132
       ]
     ],
     "translation": "renamed a checklist"
@@ -10358,7 +10362,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        216
+        217
       ]
     ],
     "translation": "renamed checklist <0>{0}</0>"
@@ -10374,7 +10378,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        240
+        241
       ]
     ],
     "translation": "renamed checklist item to <0>{0}</0>"
@@ -10672,7 +10676,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        201
+        203
       ]
     ],
     "translation": "Search archived cards"
@@ -10684,7 +10688,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        200
+        202
       ]
     ],
     "translation": "Search archived cards..."
@@ -10708,7 +10712,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        113
+        114
       ]
     ],
     "translation": "Seat limit reached"
@@ -10720,7 +10724,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        299
+        304
       ],
       [
         "src/views/members/index.tsx",
@@ -10772,7 +10776,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        554
+        559
       ]
     ],
     "translation": "See all your cards across the month, then drag and drop to reschedule. Available on paid plans."
@@ -10928,7 +10932,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        169
+        170
       ]
     ],
     "translation": "self-assigned the card"
@@ -11092,7 +11096,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        140
+        141
       ]
     ],
     "translation": "set the due date"
@@ -11216,7 +11220,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        165
+        167
       ]
     ],
     "translation": "Shortcuts"
@@ -11483,7 +11487,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        338
+        329
       ]
     ],
     "translation": "Some attachments failed"
@@ -11688,7 +11692,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        136
+        137
       ]
     ],
     "translation": "Subscription Required"
@@ -11745,7 +11749,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        176
+        178
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -11774,7 +11778,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        71
+        73
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -11802,11 +11806,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ],
       [
         "src/views/members/index.tsx",
@@ -11850,11 +11854,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        832
+        835
       ],
       [
         "src/views/board/index.tsx",
-        869
+        872
       ]
     ],
     "translation": "Template"
@@ -12132,7 +12136,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        949
+        952
       ]
     ],
     "translation": "The card is now in {listName}."
@@ -12151,7 +12155,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        339
+        330
       ]
     ],
     "translation": "The card was created, but {failedCount} of {0} attachments could not be uploaded."
@@ -12257,7 +12261,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        142
+        144
       ]
     ],
     "translation": "Theme"
@@ -12333,7 +12337,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        176
+        181
       ]
     ],
     "translation": "This board is private or does not exist"
@@ -12357,7 +12361,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        428
+        422
       ]
     ],
     "translation": "This card is archived."
@@ -12517,7 +12521,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        406
+        405
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12537,7 +12541,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        209
+        200
       ]
     ],
     "translation": "Title"
@@ -12578,7 +12582,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        315
+        320
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -12847,7 +12851,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        408
+        407
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12867,7 +12871,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        391
+        390
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12879,7 +12883,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        87
+        92
       ]
     ],
     "translation": "Unable to copy link"
@@ -12891,7 +12895,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        207
+        198
       ]
     ],
     "translation": "Unable to create card"
@@ -13044,6 +13048,18 @@
     ],
     "translation": "Unable to duplicate card"
   },
+  "Moured": {
+    "message": "Unable to load activities",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/card/components/ActivityList.tsx",
+        487
+      ]
+    ],
+    "translation": "Unable to load activities"
+  },
   "G_cW-p": {
     "message": "Unable to load archived cards.",
     "placeholders": {},
@@ -13051,7 +13067,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        209
+        211
       ]
     ],
     "translation": "Unable to load archived cards."
@@ -13208,11 +13224,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        376
+        370
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        51
+        48
       ],
       [
         "src/views/card/index.tsx",
@@ -13276,7 +13292,7 @@
     "origin": [
       [
         "src/views/card/components/LabelSelector.tsx",
-        79
+        80
       ]
     ],
     "translation": "Unable to update labels"
@@ -13288,7 +13304,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        311
+        305
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -13304,7 +13320,7 @@
     "origin": [
       [
         "src/views/card/components/MemberSelector.tsx",
-        81
+        82
       ]
     ],
     "translation": "Unable to update members"
@@ -13360,7 +13376,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        436
+        430
       ]
     ],
     "translation": "Unarchive"
@@ -13384,7 +13400,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        96
+        98
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -13400,7 +13416,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        144
+        145
       ]
     ],
     "translation": "unarchived the card"
@@ -13416,7 +13432,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        183
+        184
       ]
     ],
     "translation": "unassigned <0>{0}</0> from the card"
@@ -13428,7 +13444,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        180
+        181
       ]
     ],
     "translation": "unassigned themselves from the card"
@@ -13691,7 +13707,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        134
+        135
       ]
     ],
     "translation": "updated a checklist item"
@@ -13703,7 +13719,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        124
+        125
       ]
     ],
     "translation": "updated the description"
@@ -13715,7 +13731,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        141
+        142
       ]
     ],
     "translation": "updated the due date"
@@ -13727,7 +13743,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        123
+        124
       ]
     ],
     "translation": "updated the title"
@@ -13743,7 +13759,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        152
+        153
       ]
     ],
     "translation": "updated the title to <0>{0}</0>"
@@ -13755,7 +13771,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        557
+        562
       ],
       [
         "src/views/members/index.tsx",
@@ -13957,7 +13973,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        104
+        105
       ]
     ],
     "translation": "User is already a member of this workspace"
@@ -14018,7 +14034,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        145
+        150
       ]
     ],
     "translation": "View only"
@@ -14043,7 +14059,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        179
+        184
       ]
     ],
     "translation": "View workspace"
@@ -14434,7 +14450,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ],
       [
         "src/views/public/boards/index.tsx",
@@ -14857,11 +14873,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        903
+        906
       ],
       [
         "src/views/board/index.tsx",
-        1002
+        1005
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
@@ -14999,7 +15015,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        114
+        115
       ]
     ],
     "translation": "You've reached your {0}-seat limit. Please upgrade your plan to add more members."
@@ -15011,7 +15027,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        242
+        261
       ]
     ],
     "translation": "Your account already has a password. You can change it from your account settings."

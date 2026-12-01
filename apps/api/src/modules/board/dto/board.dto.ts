@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
 
+import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+
 const slugSchema = z
   .string()
   .min(1)
@@ -95,21 +97,12 @@ const boardDetailCardSchema = z.object({
   index: z.number(),
   cardNumber: z.number().nullable(),
   dueDate: z.iso.datetime().nullable(),
-  labels: z.array(labelSchema),
-  members: z.array(
-    z.object({
-      publicId: z.string(),
-      email: z.string(),
-      status: z.enum(memberStatuses),
-      user: z
-        .object({
-          name: z.string().nullable(),
-          email: z.string(),
-          image: z.string().nullable(),
-        })
-        .nullable(),
-    }),
-  ),
+  labelPublicIds: z
+    .array(z.string())
+    .describe("The card's labels, found in the board's labels."),
+  memberPublicIds: z
+    .array(z.string())
+    .describe("The card's members, found in the board's members."),
   attachments: z.array(z.object({ publicId: z.string() })),
   checklists: z.array(checklistSchema),
   comments: z.array(z.object({ publicId: z.string() })),
@@ -154,6 +147,22 @@ export const BoardDetailSchema = z.object({
     ),
   }),
   labels: z.array(labelSchema),
+  members: z
+    .array(
+      z.object({
+        publicId: z.string(),
+        email: z.string(),
+        status: z.enum(memberStatuses),
+        user: z
+          .object({
+            name: z.string().nullable(),
+            email: z.string(),
+            image: z.string().nullable(),
+          })
+          .nullable(),
+      }),
+    )
+    .describe("Everyone assigned to a card in this response."),
   lists: z.array(
     z.object({
       publicId: z.string(),
@@ -168,28 +177,12 @@ export const BoardDetailSchema = z.object({
 export class BoardDetailDto extends createZodDto(BoardDetailSchema) {}
 
 export const ArchivedCardsQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(100)
-    .optional()
-    .default(50)
-    .describe("Maximum number of cards to return."),
+  ...paginationQuery(50),
   search: z
     .string()
     .max(200)
     .optional()
     .describe("Only return cards whose title contains this text."),
-  cursor: z.iso
-    .datetime()
-    .optional()
-    .describe("Pagination cursor: nextCursor from the previous page."),
-  cursorPublicId: z
-    .string()
-    .length(12)
-    .optional()
-    .describe("Pagination cursor: nextCursorPublicId from the previous page."),
 });
 
 export class ArchivedCardsQueryDto extends createZodDto(
@@ -209,9 +202,7 @@ export const ArchivedCardsSchema = z.object({
       list: z.object({ publicId: z.string(), name: z.string() }),
     }),
   ),
-  hasMore: z.boolean(),
-  nextCursor: z.iso.datetime().nullable(),
-  nextCursorPublicId: z.string().nullable(),
+  nextCursor,
 });
 
 export class ArchivedCardsDto extends createZodDto(ArchivedCardsSchema) {}
@@ -243,7 +234,9 @@ export const BoardBySlugSchema = z.object({
           description: z.string().nullable(),
           index: z.number(),
           dueDate: z.iso.datetime().nullable(),
-          labels: z.array(labelSchema),
+          labelPublicIds: z
+            .array(z.string())
+            .describe("The card's labels, found in the board's labels."),
           attachments: z.array(z.object({ publicId: z.string() })),
           checklists: z.array(checklistSchema),
           comments: z.array(z.object({ publicId: z.string() })),

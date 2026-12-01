@@ -29,6 +29,7 @@ import {
   generateUID,
 } from "@kan/shared/utils";
 
+import { badCursorAs400 } from "../../common/pagination.js";
 import {
   closeBoardStreams,
   publishBoardChange,
@@ -174,45 +175,23 @@ export class BoardService {
       ),
     };
 
-    const listsWithAvatarUrls = await Promise.all(
-      result.lists.map(async (list) => ({
-        ...list,
-        cards: await Promise.all(
-          list.cards.map(async (card) => {
-            const members = await Promise.all(
-              card.members.map(async (member) => {
-                if (!member.user?.image) return member;
-                const avatarUrl = await resolveAvatarUrl(member.user.image);
-                return {
-                  ...member,
-                  user: { ...member.user, image: avatarUrl },
-                };
-              }),
-            );
-
-            if (input.cardView === "summary") {
-              if (!card.summary) {
-                throw new InternalServerErrorException(
-                  "Card summary was not returned",
-                );
-              }
-
-              return {
-                ...card,
-                members,
-                summary: card.summary,
-              };
+    const members = await Promise.all(
+      result.members.map(async (member) =>
+        member.user?.image
+          ? {
+              ...member,
+              user: {
+                ...member.user,
+                image: await resolveAvatarUrl(member.user.image),
+              },
             }
-
-            return { ...card, members };
-          }),
-        ),
-      })),
+          : member,
+      ),
     );
 
     return withIsoDueDates({
       ...result,
-      lists: listsWithAvatarUrls,
+      members,
       workspace: workspaceWithAvatarUrls,
     });
   }
@@ -497,7 +476,6 @@ export class BoardService {
     limit: number;
     search?: string;
     cursor?: string;
-    cursorPublicId?: string;
     userId: string;
   }) {
     const board = await boardRepo.getWorkspaceAndBoardIdByBoardPublicId(
@@ -513,30 +491,15 @@ export class BoardService {
     await assertPermission(db, input.userId, board.workspaceId, "card:view");
     await assertBoardAccess(db, input.userId, board);
 
-    const { cards, hasMore } = await cardRepo.getArchivedByBoardId(
-      db,
-      board.id,
-      {
-        limit: input.limit,
-        search: input.search,
-        cursor:
-          input.cursor && input.cursorPublicId
-            ? {
-                archivedAt: new Date(input.cursor),
-                publicId: input.cursorPublicId,
-              }
-            : undefined,
-      },
+    return toJson(
+      await cardRepo
+        .getArchivedByBoardId(db, board.id, {
+          limit: input.limit,
+          search: input.search,
+          cursor: input.cursor,
+        })
+        .catch(badCursorAs400),
     );
-
-    const last = hasMore ? cards.at(-1) : undefined;
-
-    return toJson({
-      cards,
-      hasMore,
-      nextCursor: last?.archivedAt ?? null,
-      nextCursorPublicId: last?.publicId ?? null,
-    });
   }
 
   async delete(input: { boardPublicId: string; userId: string }) {

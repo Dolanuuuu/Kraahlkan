@@ -32,53 +32,45 @@ import {
 } from "@kan/server/utils/webhook";
 import { generateAttachmentUrl, normalizeDescription } from "@kan/shared/utils";
 
+import { badCursorAs400 } from "../../common/pagination.js";
 import { publishBoardChange } from "../../common/realtime.js";
+import { resolveSlot } from "../../common/resolve-slot.util.js";
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
 
 const log = createLogger("card");
 
-interface SlotInput {
-  index?: number;
-  afterCardPublicId?: string;
-  beforeCardPublicId?: string;
-}
-
-async function resolveSlot(
-  input: SlotInput,
+const resolveCardSlot = (
+  input: {
+    index?: number;
+    afterCardPublicId?: string;
+    beforeCardPublicId?: string;
+  },
   listId: number,
   movingCardId?: number,
-): Promise<cardRepo.Slot | undefined> {
-  const given = [
-    input.index,
-    input.afterCardPublicId,
-    input.beforeCardPublicId,
-  ].filter((value) => value !== undefined);
-  if (!given.length) return undefined;
-  if (given.length > 1)
-    throw new BadRequestException(
-      `Pass only one of index, afterCardPublicId or beforeCardPublicId`,
-    );
-
-  const anchorPublicId = input.afterCardPublicId ?? input.beforeCardPublicId;
-  if (!anchorPublicId) return { index: input.index };
-
-  const anchor = await cardRepo.getByPublicId(db, anchorPublicId);
-  if (
-    !anchor ||
-    anchor.deletedAt ||
-    anchor.archivedAt ||
-    anchor.listId !== listId ||
-    anchor.id === movingCardId
-  )
-    throw new BadRequestException(
-      `Card ${anchorPublicId} must be another card in the target list`,
-    );
-
-  return input.afterCardPublicId
-    ? { afterCardId: anchor.id }
-    : { beforeCardId: anchor.id };
-}
+) =>
+  resolveSlot(
+    {
+      index: input.index,
+      after: input.afterCardPublicId,
+      before: input.beforeCardPublicId,
+    },
+    {
+      after: "afterCardPublicId",
+      before: "beforeCardPublicId",
+      sibling: "card in the target list",
+    },
+    async (publicId) => {
+      const anchor = await cardRepo.getByPublicId(db, publicId);
+      return anchor &&
+        !anchor.deletedAt &&
+        !anchor.archivedAt &&
+        anchor.listId === listId &&
+        anchor.id !== movingCardId
+        ? anchor.id
+        : undefined;
+    },
+  );
 
 @Injectable()
 export class CardService {
@@ -476,20 +468,15 @@ export class CardService {
     return { publicId: input.commentPublicId };
   }
 
-  async addOrRemoveLabel(input: {
-    cardPublicId: string;
-    labelPublicId: string;
-    userId: string;
-  }) {
-    const { userId } = input;
+  private async editableCard(cardPublicId: string, userId: string) {
     const card = await cardRepo.getWorkspaceAndCardIdByCardPublicId(
       db,
-      input.cardPublicId,
+      cardPublicId,
     );
 
     if (!card)
       throw new NotFoundException(
-        `Card with public ID ${input.cardPublicId} not found`,
+        `Card with public ID ${cardPublicId} not found`,
       );
 
     await assertPermission(db, userId, card.workspaceId, "card:edit");
@@ -499,6 +486,15 @@ export class CardService {
       type: card.boardType,
     });
 
+    return card;
+  }
+
+  private async cardAndLabel(input: {
+    cardPublicId: string;
+    labelPublicId: string;
+    userId: string;
+  }) {
+    const card = await this.editableCard(input.cardPublicId, input.userId);
     const label = await labelRepo.getByPublicId(db, input.labelPublicId);
 
     if (!label)
@@ -506,83 +502,15 @@ export class CardService {
         `Label with public ID ${input.labelPublicId} not found`,
       );
 
-    const cardLabelIds = { cardId: card.id, labelId: label.id };
-
-    const existingLabel = await cardRepo.getCardLabelRelationship(
-      db,
-      cardLabelIds,
-    );
-
-    if (existingLabel) {
-      const deletedCardLabelRelationship =
-        await cardRepo.hardDeleteCardLabelRelationship(db, cardLabelIds);
-
-      if (!deletedCardLabelRelationship)
-        throw new InternalServerErrorException(
-          `Failed to remove label from card`,
-        );
-
-      await cardActivityRepo.create(db, {
-        type: "card.updated.label.removed" as const,
-        cardId: card.id,
-        labelId: label.id,
-        createdBy: userId,
-      });
-
-      publishBoardChange(card.boardId, input.cardPublicId);
-
-      return { newLabel: false };
-    }
-
-    // This path isn't pre-validated, so map the domain error to a 4xx, not a 500.
-    const newCardLabelRelationship = await cardRepo
-      .createCardLabelRelationship(db, cardLabelIds)
-      .catch((error: unknown) => {
-        if (error instanceof CardLabelBoardError)
-          throw error.violation === "board_mismatch"
-            ? new BadRequestException(error.message)
-            : new NotFoundException(error.message);
-        throw error;
-      });
-
-    if (!newCardLabelRelationship)
-      throw new InternalServerErrorException(`Failed to add label to card`);
-
-    await cardActivityRepo.create(db, {
-      type: "card.updated.label.added" as const,
-      cardId: card.id,
-      labelId: label.id,
-      createdBy: userId,
-    });
-
-    publishBoardChange(card.boardId, input.cardPublicId);
-
-    return { newLabel: true };
+    return { card, ids: { cardId: card.id, labelId: label.id } };
   }
 
-  async addOrRemoveMember(input: {
+  private async cardAndMember(input: {
     cardPublicId: string;
     workspaceMemberPublicId: string;
     userId: string;
   }) {
-    const { userId } = input;
-    const card = await cardRepo.getWorkspaceAndCardIdByCardPublicId(
-      db,
-      input.cardPublicId,
-    );
-
-    if (!card)
-      throw new NotFoundException(
-        `Card with public ID ${input.cardPublicId} not found`,
-      );
-
-    await assertPermission(db, userId, card.workspaceId, "card:edit");
-    await assertBoardAccess(db, userId, {
-      id: card.boardId,
-      workspaceId: card.workspaceId,
-      type: card.boardType,
-    });
-
+    const card = await this.editableCard(input.cardPublicId, input.userId);
     const member = await workspaceRepo.getMemberByPublicId(
       db,
       input.workspaceMemberPublicId,
@@ -594,33 +522,68 @@ export class CardService {
         `Member with public ID ${input.workspaceMemberPublicId} not found`,
       );
 
-    const cardMemberIds = { cardId: card.id, memberId: member.id };
+    return { card, member, ids: { cardId: card.id, memberId: member.id } };
+  }
 
-    const existingMember = await cardRepo.getCardMemberRelationship(
-      db,
-      cardMemberIds,
-    );
+  // Adding a label the card already has changes nothing.
+  async addLabel(input: {
+    cardPublicId: string;
+    labelPublicId: string;
+    userId: string;
+  }) {
+    const { card, ids } = await this.cardAndLabel(input);
 
-    if (existingMember) {
-      const deletedCardMemberRelationship =
-        await cardRepo.hardDeleteCardMemberRelationship(db, cardMemberIds);
-
-      if (!deletedCardMemberRelationship.success)
-        throw new InternalServerErrorException(
-          `Failed to remove member from card`,
-        );
-
-      await cardActivityRepo.create(db, {
-        type: "card.updated.member.removed" as const,
-        cardId: card.id,
-        workspaceMemberId: member.id,
-        createdBy: userId,
+    // This path isn't pre-validated, so map the domain error to a 4xx, not a 500.
+    const added = await cardRepo
+      .createCardLabelRelationship(db, ids)
+      .catch((error: unknown) => {
+        if (error instanceof CardLabelBoardError)
+          throw error.violation === "board_mismatch"
+            ? new BadRequestException(error.message)
+            : new NotFoundException(error.message);
+        throw error;
       });
 
+    if (added) {
+      await cardActivityRepo.create(db, {
+        type: "card.updated.label.added" as const,
+        cardId: card.id,
+        labelId: ids.labelId,
+        createdBy: input.userId,
+      });
       publishBoardChange(card.boardId, input.cardPublicId);
-
-      return { newMember: false };
     }
+
+    return { success: true };
+  }
+
+  // Removing a label the card doesn't have changes nothing.
+  async removeLabel(input: {
+    cardPublicId: string;
+    labelPublicId: string;
+    userId: string;
+  }) {
+    const { card, ids } = await this.cardAndLabel(input);
+
+    if (await cardRepo.hardDeleteCardLabelRelationship(db, ids)) {
+      await cardActivityRepo.create(db, {
+        type: "card.updated.label.removed" as const,
+        cardId: card.id,
+        labelId: ids.labelId,
+        createdBy: input.userId,
+      });
+      publishBoardChange(card.boardId, input.cardPublicId);
+    }
+
+    return { success: true };
+  }
+
+  async addMember(input: {
+    cardPublicId: string;
+    workspaceMemberPublicId: string;
+    userId: string;
+  }) {
+    const { card, member, ids } = await this.cardAndMember(input);
 
     const [assignable] = await filterBoardAssignable(
       db,
@@ -636,22 +599,45 @@ export class CardService {
         `Paused members cannot be assigned to cards`,
       );
 
-    const newCardMemberRelationship =
-      await cardRepo.createCardMemberRelationship(db, cardMemberIds);
+    const { success: added } = await cardRepo.createCardMemberRelationship(
+      db,
+      ids,
+    );
 
-    if (!newCardMemberRelationship.success)
-      throw new InternalServerErrorException(`Failed to add member to card`);
+    if (added) {
+      await cardActivityRepo.create(db, {
+        type: "card.updated.member.added" as const,
+        cardId: card.id,
+        workspaceMemberId: member.id,
+        createdBy: input.userId,
+      });
+      publishBoardChange(card.boardId, input.cardPublicId);
+    }
 
-    await cardActivityRepo.create(db, {
-      type: "card.updated.member.added" as const,
-      cardId: card.id,
-      workspaceMemberId: member.id,
-      createdBy: userId,
-    });
+    return { success: true };
+  }
 
-    publishBoardChange(card.boardId, input.cardPublicId);
+  async removeMember(input: {
+    cardPublicId: string;
+    workspaceMemberPublicId: string;
+    userId: string;
+  }) {
+    const { card, member, ids } = await this.cardAndMember(input);
 
-    return { newMember: true };
+    const { success: removed } =
+      await cardRepo.hardDeleteCardMemberRelationship(db, ids);
+
+    if (removed) {
+      await cardActivityRepo.create(db, {
+        type: "card.updated.member.removed" as const,
+        cardId: card.id,
+        workspaceMemberId: member.id,
+        createdBy: input.userId,
+      });
+      publishBoardChange(card.boardId, input.cardPublicId);
+    }
+
+    return { success: true };
   }
 
   async byId(input: { cardPublicId: string; userId?: string }) {
@@ -755,7 +741,6 @@ export class CardService {
     cardPublicId: string;
     limit: number;
     cursor?: string;
-    cursorPublicId?: string;
     order: "oldest" | "newest";
     userId?: string;
   }) {
@@ -782,17 +767,13 @@ export class CardService {
       });
     }
 
-    const cursor = input.cursor
-      ? {
-          createdAt: new Date(input.cursor),
-          publicId: input.cursorPublicId,
-        }
-      : undefined;
-    const result = await cardActivityRepo.getPaginatedActivities(db, card.id, {
-      limit: input.limit,
-      cursor,
-      order: input.order,
-    });
+    const result = await cardActivityRepo
+      .getPaginatedActivities(db, card.id, {
+        limit: input.limit,
+        cursor: input.cursor,
+        order: input.order,
+      })
+      .catch(badCursorAs400);
 
     const resolveAvatarUrl = createAvatarUrlResolver();
     const activitiesWithAvatarUrls = await Promise.all(
@@ -836,9 +817,7 @@ export class CardService {
 
     return toJson({
       activities: orderedActivities,
-      hasMore: result.hasMore,
-      nextCursor: result.nextCursor?.createdAt.toISOString() ?? null,
-      nextCursorPublicId: result.nextCursor?.publicId ?? null,
+      nextCursor: result.nextCursor,
     });
   }
 
@@ -879,7 +858,6 @@ export class CardService {
           publicId: string;
           name: string;
           boardId: number;
-          index: number;
           workspaceId: number;
           boardType: string;
         }
@@ -913,7 +891,7 @@ export class CardService {
       );
     }
 
-    const slot = await resolveSlot(
+    const slot = await resolveCardSlot(
       input,
       newListId ?? existingCard.listId,
       existingCard.id,
@@ -1405,7 +1383,7 @@ export class CardService {
         `Cannot copy labels to a list on a different board. Labels belong to a board, so duplicate with copyLabels: false when the target list is on another board.`,
       );
 
-    const slot = await resolveSlot(input, targetList.id);
+    const slot = await resolveCardSlot(input, targetList.id);
 
     const newCard = await cardRepo.create(db, {
       title: input.title ?? sourceCard.title,

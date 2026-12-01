@@ -189,17 +189,10 @@ export type BoardDetailDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
-export type BoardDetailDtoOutputListsItemCardsItemLabelsItem = {
-  publicId: string;
-  name: string;
-  /** @nullable */
-  colourCode: string | null;
-};
+export type BoardDetailDtoOutputMembersItemStatus =
+  (typeof BoardDetailDtoOutputMembersItemStatus)[keyof typeof BoardDetailDtoOutputMembersItemStatus];
 
-export type BoardDetailDtoOutputListsItemCardsItemMembersItemStatus =
-  (typeof BoardDetailDtoOutputListsItemCardsItemMembersItemStatus)[keyof typeof BoardDetailDtoOutputListsItemCardsItemMembersItemStatus];
-
-export const BoardDetailDtoOutputListsItemCardsItemMembersItemStatus = {
+export const BoardDetailDtoOutputMembersItemStatus = {
   invited: "invited",
   active: "active",
   removed: "removed",
@@ -209,7 +202,7 @@ export const BoardDetailDtoOutputListsItemCardsItemMembersItemStatus = {
 /**
  * @nullable
  */
-export type BoardDetailDtoOutputListsItemCardsItemMembersItemUser = {
+export type BoardDetailDtoOutputMembersItemUser = {
   /** @nullable */
   name: string | null;
   email: string;
@@ -217,12 +210,12 @@ export type BoardDetailDtoOutputListsItemCardsItemMembersItemUser = {
   image: string | null;
 } | null;
 
-export type BoardDetailDtoOutputListsItemCardsItemMembersItem = {
+export type BoardDetailDtoOutputMembersItem = {
   publicId: string;
   email: string;
-  status: BoardDetailDtoOutputListsItemCardsItemMembersItemStatus;
+  status: BoardDetailDtoOutputMembersItemStatus;
   /** @nullable */
-  user: BoardDetailDtoOutputListsItemCardsItemMembersItemUser;
+  user: BoardDetailDtoOutputMembersItemUser;
 };
 
 export type BoardDetailDtoOutputListsItemCardsItemAttachmentsItem = {
@@ -280,8 +273,10 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   dueDate: string | null;
-  labels: BoardDetailDtoOutputListsItemCardsItemLabelsItem[];
-  members: BoardDetailDtoOutputListsItemCardsItemMembersItem[];
+  /** The card's labels, found in the board's labels. */
+  labelPublicIds: string[];
+  /** The card's members, found in the board's members. */
+  memberPublicIds: string[];
   attachments: BoardDetailDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardDetailDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardDetailDtoOutputListsItemCardsItemCommentsItem[];
@@ -311,6 +306,8 @@ export interface BoardDetailDtoOutput {
   assignedMemberPublicIds: string[];
   workspace: BoardDetailDtoOutputWorkspace;
   labels: BoardDetailDtoOutputLabelsItem[];
+  /** Everyone assigned to a card in this response. */
+  members: BoardDetailDtoOutputMembersItem[];
   lists: BoardDetailDtoOutputListsItem[];
   allLists: BoardDetailDtoOutputAllListsItem[];
 }
@@ -352,14 +349,13 @@ export type ArchivedCardsDtoOutputCardsItem = {
 
 export interface ArchivedCardsDtoOutput {
   cards: ArchivedCardsDtoOutputCardsItem[];
-  hasMore: boolean;
   /**
+   * Pass as cursor to get the next page. Null on the last page.
+   * @minLength 12
+   * @maxLength 12
    * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   nextCursor: string | null;
-  /** @nullable */
-  nextCursorPublicId: string | null;
 }
 
 /**
@@ -443,13 +439,6 @@ export type BoardBySlugDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
-export type BoardBySlugDtoOutputListsItemCardsItemLabelsItem = {
-  publicId: string;
-  name: string;
-  /** @nullable */
-  colourCode: string | null;
-};
-
 export type BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem = {
   publicId: string;
 };
@@ -483,7 +472,8 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   dueDate: string | null;
-  labels: BoardBySlugDtoOutputListsItemCardsItemLabelsItem[];
+  /** The card's labels, found in the board's labels. */
+  labelPublicIds: string[];
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardBySlugDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardBySlugDtoOutputListsItemCardsItemCommentsItem[];
@@ -753,14 +743,6 @@ export interface CommentDto {
 export interface CommentResponseDtoOutput {
   publicId: string;
   comment: string;
-}
-
-export interface ToggleLabelResponseDtoOutput {
-  newLabel: boolean;
-}
-
-export interface ToggleMemberResponseDtoOutput {
-  newMember: boolean;
 }
 
 export type CardDetailDtoOutputLabelsItem = {
@@ -1167,18 +1149,13 @@ export type ActivitiesResponseDtoOutputActivitiesItem = {
 
 export interface ActivitiesResponseDtoOutput {
   activities: ActivitiesResponseDtoOutputActivitiesItem[];
-  hasMore: boolean;
   /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  nextCursor: string | null;
-  /**
+   * Pass as cursor to get the next page. Null on the last page.
    * @minLength 12
    * @maxLength 12
    * @nullable
    */
-  nextCursorPublicId: string | null;
+  nextCursor: string | null;
 }
 
 export interface UpdateChecklistDto {
@@ -1229,6 +1206,16 @@ export interface UpdateChecklistItemDto {
    * @maximum 9007199254740991
    */
   index?: number;
+  /**
+   * Put the item straight after this item. Use instead of index.
+   * @minLength 12
+   */
+  afterItemPublicId?: string;
+  /**
+   * Put the item straight before this item. Use instead of index.
+   * @minLength 12
+   */
+  beforeItemPublicId?: string;
 }
 
 export interface CreateChecklistDto {
@@ -1424,6 +1411,16 @@ export interface UpdateListDto {
   name?: string;
   /** Zero-based position of the list on the board; 0 is leftmost. */
   index?: number;
+  /**
+   * Put the list straight after this list. Use instead of index.
+   * @minLength 12
+   */
+  afterListPublicId?: string;
+  /**
+   * Put the list straight before this list. Use instead of index.
+   * @minLength 12
+   */
+  beforeListPublicId?: string;
 }
 
 export interface InviteMemberDto {
@@ -1743,56 +1740,6 @@ export interface TestWebhookResponseDtoOutput {
   error?: string;
 }
 
-export type SearchBoardResultDtoType =
-  (typeof SearchBoardResultDtoType)[keyof typeof SearchBoardResultDtoType];
-
-export const SearchBoardResultDtoType = {
-  board: "board",
-} as const;
-
-export interface SearchBoardResultDto {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  slug: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  updatedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  type: SearchBoardResultDtoType;
-}
-
-export type SearchCardResultDtoType =
-  (typeof SearchCardResultDtoType)[keyof typeof SearchCardResultDtoType];
-
-export const SearchCardResultDtoType = {
-  card: "card",
-} as const;
-
-export interface SearchCardResultDto {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  boardPublicId: string;
-  boardName: string;
-  listName: string;
-  /** @nullable */
-  cardNumber: number | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  updatedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  type: SearchCardResultDtoType;
-}
-
 export type WorkspaceListItemDtoOutputWorkspacePlan =
   (typeof WorkspaceListItemDtoOutputWorkspacePlan)[keyof typeof WorkspaceListItemDtoOutputWorkspacePlan];
 
@@ -1900,6 +1847,48 @@ export interface WorkspaceDetailResponseDtoOutput {
   weekStartDay: number | null;
   members: WorkspaceDetailResponseDtoOutputMembersItem[];
   subscriptions: WorkspaceDetailResponseDtoOutputSubscriptionsItem[];
+}
+
+export type SearchResponseDtoOutputResultsItem =
+  | {
+      type: "board";
+      publicId: string;
+      title: string;
+      slug: string;
+      /**
+       * @nullable
+       * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+       */
+      updatedAt: string | null;
+      /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+      createdAt: string;
+    }
+  | {
+      type: "card";
+      publicId: string;
+      title: string;
+      boardPublicId: string;
+      boardName: string;
+      listName: string;
+      /** @nullable */
+      cardNumber: number | null;
+      /**
+       * @nullable
+       * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+       */
+      updatedAt: string | null;
+      /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+      createdAt: string;
+    };
+
+export interface SearchResponseDtoOutput {
+  /** Best matches first. */
+  results: SearchResponseDtoOutputResultsItem[];
+  /**
+   * Pass as cursor to get the next page. Null on the last page.
+   * @nullable
+   */
+  nextCursor: string | null;
 }
 
 export interface CreateWorkspaceDto {
@@ -2078,27 +2067,22 @@ export const GetBoardCardView = {
 
 export type GetArchivedCardsParams = {
   /**
-   * Maximum number of cards to return.
+   * Maximum number of items to return.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
+   * nextCursor from the previous page. Omit for the first page.
+   * @minLength 12
+   * @maxLength 12
+   */
+  cursor?: string;
+  /**
    * Only return cards whose title contains this text.
    * @maxLength 200
    */
   search?: string;
-  /**
-   * Pagination cursor: nextCursor from the previous page.
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  cursor?: string;
-  /**
-   * Pagination cursor: nextCursorPublicId from the previous page.
-   * @minLength 12
-   * @maxLength 12
-   */
-  cursorPublicId?: string;
 };
 
 export type CheckBoardSlugAvailabilityParams = {
@@ -2134,22 +2118,17 @@ export const GetPublicBoardBySlugDueDateFiltersItem = {
 
 export type GetCardActivitiesParams = {
   /**
-   * Maximum number of activities to return.
+   * Maximum number of items to return.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
-   * Pagination cursor: nextCursor from the previous page.
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  cursor?: string;
-  /**
-   * Pagination cursor: nextCursorPublicId from the previous page.
+   * nextCursor from the previous page. Omit for the first page.
    * @minLength 12
    * @maxLength 12
    */
-  cursorPublicId?: string;
+  cursor?: string;
   /** Return the oldest or newest activities first. */
   order?: GetCardActivitiesOrder;
 };
@@ -2190,18 +2169,33 @@ export type CheckSlugAvailabilityParams = {
 
 export type SearchWorkspaceParams = {
   /**
-   * Text to search for in board and card titles.
+   * Words to search for in board names and card titles and descriptions. Also matches the start of words, part of a title, a near spelling, or a ticket ID like KAN-12.
    * @minLength 1
    * @maxLength 100
    */
   query: string;
+  /** Only return boards or only cards. Omit for both. */
+  type?: SearchWorkspaceType;
   /**
    * Maximum number of results.
    * @minimum 1
    * @maximum 50
    */
   limit?: number;
+  /**
+   * nextCursor from the previous page. Omit for the first page.
+   * @maxLength 32
+   */
+  cursor?: string;
 };
+
+export type SearchWorkspaceType =
+  (typeof SearchWorkspaceType)[keyof typeof SearchWorkspaceType];
+
+export const SearchWorkspaceType = {
+  board: "board",
+  card: "card",
+} as const;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -3279,7 +3273,7 @@ export const updateBoard = async (
   return customFetch<updateBoardResponse>(getUpdateBoardUrl(boardPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -4622,7 +4616,7 @@ export const updateBoardMemberRole = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -4992,7 +4986,7 @@ export const updateCard = async (
   return customFetch<updateCardResponse>(getUpdateCardUrl(cardPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -5824,7 +5818,7 @@ export const updateCardComment = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -6019,17 +6013,17 @@ export const useDeleteCardComment = <TError = unknown, TContext = unknown>(
   return useMutation(getDeleteCardCommentMutationOptions(options), queryClient);
 };
 
-export type toggleCardLabelResponse200 = {
-  data: ToggleLabelResponseDtoOutput;
+export type addCardLabelResponse200 = {
+  data: SuccessResponseDtoOutput;
   status: 200;
 };
 
-export type toggleCardLabelResponseSuccess = toggleCardLabelResponse200 & {
+export type addCardLabelResponseSuccess = addCardLabelResponse200 & {
   headers: Headers;
 };
-export type toggleCardLabelResponse = toggleCardLabelResponseSuccess;
+export type addCardLabelResponse = addCardLabelResponseSuccess;
 
-export const getToggleCardLabelUrl = (
+export const getAddCardLabelUrl = (
   cardPublicId: string,
   labelPublicId: string,
 ) => {
@@ -6037,15 +6031,16 @@ export const getToggleCardLabelUrl = (
 };
 
 /**
- * @summary Add or remove a label on a card
+ * Does nothing if the card already has the label.
+ * @summary Add a label to a card
  */
-export const toggleCardLabel = async (
+export const addCardLabel = async (
   cardPublicId: string,
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<toggleCardLabelResponse> => {
-  return customFetch<toggleCardLabelResponse>(
-    getToggleCardLabelUrl(cardPublicId, labelPublicId),
+): Promise<addCardLabelResponse> => {
+  return customFetch<addCardLabelResponse>(
+    getAddCardLabelUrl(cardPublicId, labelPublicId),
     {
       credentials: "include",
       ...options,
@@ -6054,26 +6049,26 @@ export const toggleCardLabel = async (
   );
 };
 
-export const getToggleCardLabelMutationKey = () => ["toggleCardLabel"] as const;
+export const getAddCardLabelMutationKey = () => ["addCardLabel"] as const;
 
-export const getToggleCardLabelMutationOptions = <
+export const getAddCardLabelMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof toggleCardLabel>>,
+    Awaited<ReturnType<typeof addCardLabel>>,
     TError,
-    ToggleCardLabelMutationVariables,
+    AddCardLabelMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof toggleCardLabel>>,
+  Awaited<ReturnType<typeof addCardLabel>>,
   TError,
-  ToggleCardLabelMutationVariables,
+  AddCardLabelMutationVariables,
   TContext
 > => {
-  const mutationKey = getToggleCardLabelMutationKey();
+  const mutationKey = getAddCardLabelMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -6083,59 +6078,172 @@ export const getToggleCardLabelMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof toggleCardLabel>>,
-    ToggleCardLabelMutationVariables
+    Awaited<ReturnType<typeof addCardLabel>>,
+    AddCardLabelMutationVariables
   > = (props) => {
     const { cardPublicId, labelPublicId } = props ?? {};
 
-    return toggleCardLabel(cardPublicId, labelPublicId, requestOptions);
+    return addCardLabel(cardPublicId, labelPublicId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type ToggleCardLabelMutationResult = NonNullable<
-  Awaited<ReturnType<typeof toggleCardLabel>>
+export type AddCardLabelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCardLabel>>
 >;
 
-export type ToggleCardLabelMutationError = unknown;
-export type ToggleCardLabelMutationVariables = {
+export type AddCardLabelMutationError = unknown;
+export type AddCardLabelMutationVariables = {
   cardPublicId: string;
   labelPublicId: string;
 };
 
-/** @summary Add or remove a label on a card */
-export const useToggleCardLabel = <TError = unknown, TContext = unknown>(
+/**
+ * Does nothing if the card already has the label.
+ * @summary Add a label to a card
+ */
+export const useAddCardLabel = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof toggleCardLabel>>,
+      Awaited<ReturnType<typeof addCardLabel>>,
       TError,
-      ToggleCardLabelMutationVariables,
+      AddCardLabelMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof toggleCardLabel>>,
+  Awaited<ReturnType<typeof addCardLabel>>,
   TError,
-  ToggleCardLabelMutationVariables,
+  AddCardLabelMutationVariables,
   TContext
 > => {
-  return useMutation(getToggleCardLabelMutationOptions(options), queryClient);
+  return useMutation(getAddCardLabelMutationOptions(options), queryClient);
 };
 
-export type toggleCardMemberResponse200 = {
-  data: ToggleMemberResponseDtoOutput;
+export type removeCardLabelResponse200 = {
+  data: SuccessResponseDtoOutput;
   status: 200;
 };
 
-export type toggleCardMemberResponseSuccess = toggleCardMemberResponse200 & {
+export type removeCardLabelResponseSuccess = removeCardLabelResponse200 & {
   headers: Headers;
 };
-export type toggleCardMemberResponse = toggleCardMemberResponseSuccess;
+export type removeCardLabelResponse = removeCardLabelResponseSuccess;
 
-export const getToggleCardMemberUrl = (
+export const getRemoveCardLabelUrl = (
+  cardPublicId: string,
+  labelPublicId: string,
+) => {
+  return `/cards/${cardPublicId}/labels/${labelPublicId}`;
+};
+
+/**
+ * Does nothing if the card doesn't have the label.
+ * @summary Remove a label from a card
+ */
+export const removeCardLabel = async (
+  cardPublicId: string,
+  labelPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<removeCardLabelResponse> => {
+  return customFetch<removeCardLabelResponse>(
+    getRemoveCardLabelUrl(cardPublicId, labelPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveCardLabelMutationKey = () => ["removeCardLabel"] as const;
+
+export const getRemoveCardLabelMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCardLabel>>,
+    TError,
+    RemoveCardLabelMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCardLabel>>,
+  TError,
+  RemoveCardLabelMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveCardLabelMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCardLabel>>,
+    RemoveCardLabelMutationVariables
+  > = (props) => {
+    const { cardPublicId, labelPublicId } = props ?? {};
+
+    return removeCardLabel(cardPublicId, labelPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveCardLabelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCardLabel>>
+>;
+
+export type RemoveCardLabelMutationError = unknown;
+export type RemoveCardLabelMutationVariables = {
+  cardPublicId: string;
+  labelPublicId: string;
+};
+
+/**
+ * Does nothing if the card doesn't have the label.
+ * @summary Remove a label from a card
+ */
+export const useRemoveCardLabel = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeCardLabel>>,
+      TError,
+      RemoveCardLabelMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeCardLabel>>,
+  TError,
+  RemoveCardLabelMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveCardLabelMutationOptions(options), queryClient);
+};
+
+export type addCardMemberResponse200 = {
+  data: SuccessResponseDtoOutput;
+  status: 200;
+};
+
+export type addCardMemberResponseSuccess = addCardMemberResponse200 & {
+  headers: Headers;
+};
+export type addCardMemberResponse = addCardMemberResponseSuccess;
+
+export const getAddCardMemberUrl = (
   cardPublicId: string,
   workspaceMemberPublicId: string,
 ) => {
@@ -6143,15 +6251,16 @@ export const getToggleCardMemberUrl = (
 };
 
 /**
- * @summary Add or remove a member on a card
+ * Does nothing if the member is already on the card.
+ * @summary Add a member to a card
  */
-export const toggleCardMember = async (
+export const addCardMember = async (
   cardPublicId: string,
   workspaceMemberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<toggleCardMemberResponse> => {
-  return customFetch<toggleCardMemberResponse>(
-    getToggleCardMemberUrl(cardPublicId, workspaceMemberPublicId),
+): Promise<addCardMemberResponse> => {
+  return customFetch<addCardMemberResponse>(
+    getAddCardMemberUrl(cardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
       ...options,
@@ -6160,27 +6269,26 @@ export const toggleCardMember = async (
   );
 };
 
-export const getToggleCardMemberMutationKey = () =>
-  ["toggleCardMember"] as const;
+export const getAddCardMemberMutationKey = () => ["addCardMember"] as const;
 
-export const getToggleCardMemberMutationOptions = <
+export const getAddCardMemberMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof toggleCardMember>>,
+    Awaited<ReturnType<typeof addCardMember>>,
     TError,
-    ToggleCardMemberMutationVariables,
+    AddCardMemberMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof toggleCardMember>>,
+  Awaited<ReturnType<typeof addCardMember>>,
   TError,
-  ToggleCardMemberMutationVariables,
+  AddCardMemberMutationVariables,
   TContext
 > => {
-  const mutationKey = getToggleCardMemberMutationKey();
+  const mutationKey = getAddCardMemberMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -6190,12 +6298,123 @@ export const getToggleCardMemberMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof toggleCardMember>>,
-    ToggleCardMemberMutationVariables
+    Awaited<ReturnType<typeof addCardMember>>,
+    AddCardMemberMutationVariables
   > = (props) => {
     const { cardPublicId, workspaceMemberPublicId } = props ?? {};
 
-    return toggleCardMember(
+    return addCardMember(cardPublicId, workspaceMemberPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddCardMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCardMember>>
+>;
+
+export type AddCardMemberMutationError = unknown;
+export type AddCardMemberMutationVariables = {
+  cardPublicId: string;
+  workspaceMemberPublicId: string;
+};
+
+/**
+ * Does nothing if the member is already on the card.
+ * @summary Add a member to a card
+ */
+export const useAddCardMember = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCardMember>>,
+      TError,
+      AddCardMemberMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addCardMember>>,
+  TError,
+  AddCardMemberMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddCardMemberMutationOptions(options), queryClient);
+};
+
+export type removeCardMemberResponse200 = {
+  data: SuccessResponseDtoOutput;
+  status: 200;
+};
+
+export type removeCardMemberResponseSuccess = removeCardMemberResponse200 & {
+  headers: Headers;
+};
+export type removeCardMemberResponse = removeCardMemberResponseSuccess;
+
+export const getRemoveCardMemberUrl = (
+  cardPublicId: string,
+  workspaceMemberPublicId: string,
+) => {
+  return `/cards/${cardPublicId}/members/${workspaceMemberPublicId}`;
+};
+
+/**
+ * Does nothing if the member isn't on the card.
+ * @summary Remove a member from a card
+ */
+export const removeCardMember = async (
+  cardPublicId: string,
+  workspaceMemberPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<removeCardMemberResponse> => {
+  return customFetch<removeCardMemberResponse>(
+    getRemoveCardMemberUrl(cardPublicId, workspaceMemberPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveCardMemberMutationKey = () =>
+  ["removeCardMember"] as const;
+
+export const getRemoveCardMemberMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCardMember>>,
+    TError,
+    RemoveCardMemberMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCardMember>>,
+  TError,
+  RemoveCardMemberMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveCardMemberMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCardMember>>,
+    RemoveCardMemberMutationVariables
+  > = (props) => {
+    const { cardPublicId, workspaceMemberPublicId } = props ?? {};
+
+    return removeCardMember(
       cardPublicId,
       workspaceMemberPublicId,
       requestOptions,
@@ -6205,35 +6424,38 @@ export const getToggleCardMemberMutationOptions = <
   return { mutationFn, ...mutationOptions };
 };
 
-export type ToggleCardMemberMutationResult = NonNullable<
-  Awaited<ReturnType<typeof toggleCardMember>>
+export type RemoveCardMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCardMember>>
 >;
 
-export type ToggleCardMemberMutationError = unknown;
-export type ToggleCardMemberMutationVariables = {
+export type RemoveCardMemberMutationError = unknown;
+export type RemoveCardMemberMutationVariables = {
   cardPublicId: string;
   workspaceMemberPublicId: string;
 };
 
-/** @summary Add or remove a member on a card */
-export const useToggleCardMember = <TError = unknown, TContext = unknown>(
+/**
+ * Does nothing if the member isn't on the card.
+ * @summary Remove a member from a card
+ */
+export const useRemoveCardMember = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof toggleCardMember>>,
+      Awaited<ReturnType<typeof removeCardMember>>,
       TError,
-      ToggleCardMemberMutationVariables,
+      RemoveCardMemberMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof toggleCardMember>>,
+  Awaited<ReturnType<typeof removeCardMember>>,
   TError,
-  ToggleCardMemberMutationVariables,
+  RemoveCardMemberMutationVariables,
   TContext
 > => {
-  return useMutation(getToggleCardMemberMutationOptions(options), queryClient);
+  return useMutation(getRemoveCardMemberMutationOptions(options), queryClient);
 };
 
 export type getCardActivitiesResponse200 = {
@@ -6500,7 +6722,7 @@ export const updateChecklist = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -9242,7 +9464,7 @@ export const updateBoardLabel = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -9627,7 +9849,7 @@ export const updateLabel = async (
   return customFetch<updateLabelResponse>(getUpdateLabelUrl(labelPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -10189,7 +10411,7 @@ export const updateList = async (
   return customFetch<updateListResponse>(getUpdateListUrl(listPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -10556,7 +10778,7 @@ export const updateMemberRole = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -13323,7 +13545,7 @@ export const updateUser = async (
   return customFetch<updateUserResponse>(getUpdateUserUrl(), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -13988,7 +14210,7 @@ export const updateWebhook = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -15326,7 +15548,7 @@ export const updateWorkspace = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -15507,7 +15729,7 @@ export const useDeleteWorkspace = <TError = unknown, TContext = unknown>(
 };
 
 export type searchWorkspaceResponse200 = {
-  data: (SearchBoardResultDto | SearchCardResultDto)[];
+  data: SearchResponseDtoOutput;
   status: 200;
 };
 
