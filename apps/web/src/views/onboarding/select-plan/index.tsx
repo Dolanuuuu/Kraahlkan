@@ -55,13 +55,16 @@ export default function SelectPlanView() {
     ) {
       return requestedPlan as PlanId;
     }
-    return isUpgradingExistingWorkspace ? "team" : "solo";
+    // Coming from a billing link (e.g. "Try Team" in an email) means they want Team.
+    const wantsTeam =
+      isUpgradingExistingWorkspace || returnUrl.startsWith("/settings/billing");
+    return wantsTeam ? "team" : "solo";
   });
   const [billing, setBilling] = useState<Billing>(
     (searchParams.get("billing") as Billing | null) ?? "annual",
   );
   const { data: workspaces } = useGetWorkspaces({
-    query: { select: (res) => res.data },
+    query: { select: (res) => res.data.results },
   });
   const { data: session } = authClient.useSession();
   const { data: user } = useGetUser({
@@ -196,6 +199,7 @@ export default function SelectPlanView() {
                     <button
                       key={plan.id}
                       type="button"
+                      aria-pressed={selected === plan.id}
                       onClick={() => handleSelectPlan(plan.id)}
                       className={`relative w-full rounded-lg border px-4 py-3 text-left transition-colors ${
                         selected === plan.id

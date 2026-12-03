@@ -34,7 +34,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        207
+        212
       ]
     ],
     "translation": "{0, plural, one {# label} other {# labels}}"
@@ -50,7 +50,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        161
+        166
       ]
     ],
     "translation": "{0, plural, one {# list} other {# lists}}"
@@ -309,11 +309,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        176
+        172
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        184
       ]
     ],
     "translation": "$10/month"
@@ -325,7 +325,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        184
       ]
     ],
     "translation": "$8/month"
@@ -809,7 +809,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        244
+        240
       ]
     ],
     "translation": "Add member"
@@ -1019,7 +1019,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        316
+        312
       ]
     ],
     "translation": "Adding a new member will cost an additional {price} ({billingType}) per seat."
@@ -1308,7 +1308,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        77
+        80
       ]
     ],
     "translation": "Annual"
@@ -1320,7 +1320,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        291
+        287
       ]
     ],
     "translation": "Anyone with this link can join your workspace"
@@ -1887,7 +1887,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        100
+        103
       ]
     ],
     "translation": "Best for teams who want to collaborate and move faster together."
@@ -1899,7 +1899,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        189
+        185
       ]
     ],
     "translation": "billed annually"
@@ -1911,7 +1911,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        189
+        185
       ]
     ],
     "translation": "billed monthly"
@@ -2032,7 +2032,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        167
+        172
       ]
     ],
     "translation": "Board labels"
@@ -2305,7 +2305,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        98
+        103
       ]
     ],
     "translation": "Boards you archive will appear here."
@@ -2821,7 +2821,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        248
+        252
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -3186,7 +3186,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": "Choose a plan"
@@ -3198,7 +3198,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        353
+        349
       ],
       [
         "src/views/settings/BillingSettings.tsx",
@@ -3258,7 +3258,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        109
+        114
       ]
     ],
     "translation": "Clear filters"
@@ -3302,7 +3302,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        262
+        268
       ],
       [
         "src/views/card/index.tsx",
@@ -3707,7 +3707,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        254
+        258
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -3775,7 +3775,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        287
+        283
       ]
     ],
     "translation": "Copied"
@@ -3787,7 +3787,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        287
+        283
       ]
     ],
     "translation": "Copy"
@@ -3923,7 +3923,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        165
+        170
       ]
     ],
     "translation": "Create {0}"
@@ -3991,7 +3991,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        337
+        333
       ]
     ],
     "translation": "Create invite link"
@@ -4007,11 +4007,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        166
+        171
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        306
+        312
       ]
     ],
     "translation": "Create label"
@@ -4051,7 +4051,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        122
+        127
       ],
       [
         "src/views/boards/index.tsx",
@@ -4413,7 +4413,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        337
+        333
       ]
     ],
     "translation": "Deactivate invite link"
@@ -5133,7 +5133,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        292
+        298
       ]
     ],
     "translation": "Edit label"
@@ -5221,7 +5221,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        259
+        255
       ],
       [
         "src/views/settings/AccountSettings.tsx",
@@ -5450,11 +5450,11 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        88
+        93
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        223
+        219
       ]
     ],
     "translation": "Error"
@@ -5490,7 +5490,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        143
+        139
       ]
     ],
     "translation": "Error creating invite link"
@@ -5502,7 +5502,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        159
+        155
       ]
     ],
     "translation": "Error deactivating invite link"
@@ -5578,7 +5578,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        120
+        116
       ]
     ],
     "translation": "Error inviting member"
@@ -5770,7 +5770,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        66
+        62
       ]
     ],
     "translation": "Failed to accept invitation. Please try again later, or contact customer support."
@@ -5782,7 +5782,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        224
+        220
       ]
     ],
     "translation": "Failed to copy invite link"
@@ -5794,7 +5794,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        89
+        94
       ]
     ],
     "translation": "Failed to create board"
@@ -6034,7 +6034,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        348
+        354
       ]
     ],
     "translation": "Filters"
@@ -6144,11 +6144,11 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        91
+        94
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        92
+        95
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -6192,7 +6192,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        322
+        318
       ],
       [
         "src/views/members/index.tsx",
@@ -6318,7 +6318,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        99
+        104
       ]
     ],
     "translation": "Get started by creating a new {0}"
@@ -6445,7 +6445,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        117
+        113
       ]
     ],
     "translation": "Go Home"
@@ -6461,7 +6461,7 @@
       ],
       [
         "src/views/invite/index.tsx",
-        141
+        137
       ]
     ],
     "translation": "Go to app"
@@ -6549,7 +6549,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        93
+        96
       ]
     ],
     "translation": "Good for individuals starting out who just need the essentials."
@@ -7099,7 +7099,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        111
+        107
       ]
     ],
     "translation": "Invalid invitation"
@@ -7123,7 +7123,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        277
+        273
       ]
     ],
     "translation": "Invite link"
@@ -7135,7 +7135,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        217
+        213
       ]
     ],
     "translation": "Invite link copied"
@@ -7147,7 +7147,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        218
+        214
       ]
     ],
     "translation": "Invite link copied to clipboard"
@@ -7175,7 +7175,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        138
+        134
       ]
     ],
     "translation": "Invite links require a Team or Pro subscription. Please upgrade your workspace."
@@ -7191,7 +7191,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        362
+        358
       ]
     ],
     "translation": "Invite member"
@@ -7216,7 +7216,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        325
+        321
       ]
     ],
     "translation": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace."
@@ -7253,11 +7253,11 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        100
+        96
       ],
       [
         "src/views/invite/index.tsx",
-        127
+        123
       ]
     ],
     "translation": "Join workspace"
@@ -7293,7 +7293,7 @@
     "origin": [
       [
         "src/components/ApiUnavailableBanner.tsx",
-        31
+        30
       ]
     ],
     "translation": "Kan can't reach its API service."
@@ -7439,11 +7439,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        258
+        264
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        324
+        330
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -8142,7 +8142,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        76
+        79
       ],
       [
         "src/views/pricing/index.tsx",
@@ -8158,7 +8158,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        177
+        173
       ]
     ],
     "translation": "monthly billing"
@@ -8307,7 +8307,7 @@
       ],
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        133
+        138
       ],
       [
         "src/views/settings/components/NewWebhookModal.tsx",
@@ -8383,7 +8383,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        119
+        124
       ]
     ],
     "translation": "New {0}"
@@ -8619,7 +8619,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        93
+        98
       ]
     ],
     "translation": "No {0}"
@@ -8631,7 +8631,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        92
+        97
       ]
     ],
     "translation": "No archived boards"
@@ -8679,7 +8679,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        90
+        95
       ]
     ],
     "translation": "No boards match these labels"
@@ -9424,7 +9424,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        164
+        167
       ]
     ],
     "translation": "Pick a plan to get started. All paid plans include a 14-day free trial."
@@ -9748,7 +9748,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        121
+        117
       ],
       [
         "src/views/members/index.tsx",
@@ -9804,11 +9804,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        144
+        140
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        160
+        156
       ]
     ],
     "translation": "Please try again later."
@@ -9966,7 +9966,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        301
+        297
       ],
       [
         "src/views/members/index.tsx",
@@ -9982,7 +9982,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        313
+        309
       ]
     ],
     "translation": "Pro Plan ∞"
@@ -10712,7 +10712,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        114
+        110
       ]
     ],
     "translation": "Seat limit reached"
@@ -10724,7 +10724,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        304
+        300
       ],
       [
         "src/views/members/index.tsx",
@@ -10956,7 +10956,7 @@
     "origin": [
       [
         "src/components/ApiUnavailableBanner.tsx",
-        39
+        38
       ]
     ],
     "translation": "Self-hosting help"
@@ -11268,7 +11268,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        158
+        154
       ]
     ],
     "translation": "Sign In"
@@ -11310,7 +11310,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        327
+        331
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -11326,7 +11326,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        150
+        146
       ]
     ],
     "translation": "Sign Up"
@@ -11475,7 +11475,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        90
+        93
       ]
     ],
     "translation": "Solo"
@@ -11644,7 +11644,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        163
+        166
       ]
     ],
     "translation": "Start your 14-day free trial, cancel anytime."
@@ -11692,7 +11692,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        137
+        133
       ]
     ],
     "translation": "Subscription Required"
@@ -11794,7 +11794,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        97
+        100
       ]
     ],
     "translation": "Team"
@@ -11806,11 +11806,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        301
+        297
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        313
+        309
       ],
       [
         "src/views/members/index.tsx",
@@ -12373,7 +12373,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        113
+        109
       ]
     ],
     "translation": "This invitation link is invalid or has expired."
@@ -12473,7 +12473,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        58
+        54
       ]
     ],
     "translation": "This workspace has reached its member limit. The workspace owner will need to upgrade their plan."
@@ -13779,7 +13779,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        253
+        257
       ]
     ],
     "translation": "Upgrade"
@@ -13817,7 +13817,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": "Upgrade your plan"
@@ -13933,7 +13933,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        153
+        158
       ]
     ],
     "translation": "Use template"
@@ -14881,7 +14881,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        113
+        118
       ],
       [
         "src/views/boards/index.tsx",
@@ -14987,7 +14987,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        131
+        127
       ]
     ],
     "translation": "You've been invited to join a workspace on kan.bn."
@@ -14999,7 +14999,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        132
+        128
       ]
     ],
     "translation": "You've been invited to join a workspace."
@@ -15015,7 +15015,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        115
+        111
       ]
     ],
     "translation": "You've reached your {0}-seat limit. Please upgrade your plan to add more members."
@@ -15051,7 +15051,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        272
+        276
       ]
     ],
     "translation": "Your avatar"

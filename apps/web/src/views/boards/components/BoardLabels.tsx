@@ -11,8 +11,8 @@ import {
 import { IoFilterOutline } from "react-icons/io5";
 
 import type {
-  BoardListItemDtoOutput,
-  getBoardsResponse,
+  BoardListResponseDtoOutput,
+  getBoardsResponseSuccess,
 } from "@kan/api-client/hooks";
 import {
   getGetBoardLabelsQueryKey,
@@ -36,7 +36,7 @@ import { formatToArray } from "~/utils/helpers";
 export const useWorkspaceBoardLabels = () => {
   const { workspace } = useWorkspace();
   return useGetBoardLabels(workspace.publicId, {
-    query: { enabled: !!workspace.publicId, select: (res) => res.data },
+    query: { enabled: !!workspace.publicId, select: (res) => res.data.results },
   });
 };
 
@@ -52,7 +52,10 @@ export const useBoardLabelFilter = () => {
   return { selected, setSelected };
 };
 
-type LabelledBoard = Pick<BoardListItemDtoOutput, "publicId" | "boardLabels">;
+type LabelledBoard = Pick<
+  BoardListResponseDtoOutput["results"][number],
+  "publicId" | "boardLabels"
+>;
 
 const BOARD_LABEL_MODALS = [
   "BOARD_LABELS",
@@ -80,27 +83,29 @@ function useBoardLabelToggle(board: LabelledBoard | undefined) {
       onMutate: async ({ boardPublicId, data }) => {
         await queryClient.cancelQueries({ queryKey: boardsKey });
         const ids = new Set(data.labelPublicIds);
-        queryClient.setQueriesData<getBoardsResponse>(
+        queryClient.setQueriesData<getBoardsResponseSuccess>(
           { queryKey: boardsKey },
           (old) =>
             old && {
               ...old,
-              data: old.data.map((b) =>
-                b.publicId === boardPublicId
-                  ? {
-                      ...b,
-                      boardLabels: [...ids].map(
-                        (id) =>
-                          labels.find((l) => l.publicId === id) ??
-                          b.boardLabels.find((l) => l.publicId === id) ?? {
-                            publicId: id,
-                            name: "",
-                            colourCode: null,
-                          },
-                      ),
-                    }
-                  : b,
-              ),
+              data: {
+                results: old.data.results.map((b) =>
+                  b.publicId === boardPublicId
+                    ? {
+                        ...b,
+                        boardLabels: [...ids].map(
+                          (id) =>
+                            labels.find((l) => l.publicId === id) ??
+                            b.boardLabels.find((l) => l.publicId === id) ?? {
+                              publicId: id,
+                              name: "",
+                              colourCode: null,
+                            },
+                        ),
+                      }
+                    : b,
+                ),
+              },
             },
         );
       },
@@ -238,7 +243,8 @@ export function BoardLabelsModal({
           !!workspace.publicId &&
           isOpen &&
           BOARD_LABEL_MODALS.includes(modalContentType),
-        select: (res) => res.data.find((b) => b.publicId === boardPublicId),
+        select: (res) =>
+          res.data.results.find((b) => b.publicId === boardPublicId),
       },
     },
   );

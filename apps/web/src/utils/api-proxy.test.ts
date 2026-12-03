@@ -54,13 +54,13 @@ describe("proxyToApi", () => {
     );
   });
 
-  it("returns API_UNAVAILABLE 502 when the API can't be reached", async () => {
+  it("returns api_unavailable 502 when the API can't be reached", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     const { req, res, mocks } = makeReqRes();
     await handler(req, res);
     expect(mocks.status).toHaveBeenCalledWith(502);
     expect(mocks.json).toHaveBeenCalledWith(
-      expect.objectContaining({ code: "API_UNAVAILABLE" }),
+      expect.objectContaining({ code: "api_unavailable" }),
     );
   });
 
@@ -83,6 +83,16 @@ describe("proxyToApi", () => {
     expect(mocks.status).toHaveBeenCalledWith(201);
     expect(mocks.setHeader).toHaveBeenCalledWith("retry-after", "5");
     expect(String(mocks.send.mock.calls[0]?.[0])).toBe('{"ok":true}');
+  });
+
+  it("forwards the admin key so /stats can authenticate", async () => {
+    fetchMock.mockResolvedValue(new Response("{}"));
+    const { req, res } = makeReqRes();
+    req.headers["x-admin-api-key"] = "secret";
+    await handler(req, res);
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.headers as Headers).get("x-admin-api-key")).toBe("secret");
   });
 
   it("streams events as they arrive and hangs up when the browser does", async () => {
