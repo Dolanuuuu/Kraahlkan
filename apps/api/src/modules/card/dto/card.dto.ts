@@ -157,6 +157,21 @@ export const CommentResponseSchema = z.object({
 
 export class CommentResponseDto extends createZodDto(CommentResponseSchema) {}
 
+export const CommentDetailResponseSchema = CommentResponseSchema.extend({
+  createdBy: z
+    .string()
+    .nullable()
+    .describe(
+      "User ID of the author, as in card activity. Null if the user was deleted.",
+    ),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+
+export class CommentDetailResponseDto extends createZodDto(
+  CommentDetailResponseSchema,
+) {}
+
 export const DuplicateCardSchema = z.object({
   listPublicId: z
     .string()
@@ -205,7 +220,6 @@ export const CardDetailSchema = z.object({
     z.object({
       publicId: z.string(),
       contentType: z.string(),
-      s3Key: z.string(),
       originalFilename: z.string().nullable(),
       size: z.number().nullable(),
       url: z.string().nullable(),
@@ -321,6 +335,7 @@ export const ActivitiesResponseSchema = z.object({
           originalFilename: z.string().nullable(),
         })
         .nullable(),
+      mergedLabels: z.array(z.string()).optional(),
     }),
   ),
   nextCursor,

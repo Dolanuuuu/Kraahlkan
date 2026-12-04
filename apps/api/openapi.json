@@ -1423,6 +1423,56 @@
       }
     },
     "/cards/{cardPublicId}/comments/{commentPublicId}": {
+      "get": {
+        "operationId": "getCardComment",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "commentPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentDetailResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a comment",
+        "tags": ["Cards"]
+      },
       "patch": {
         "operationId": "updateCardComment",
         "parameters": [
@@ -1816,6 +1866,48 @@
       }
     },
     "/checklists/{checklistPublicId}": {
+      "get": {
+        "operationId": "getChecklist",
+        "parameters": [
+          {
+            "name": "checklistPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistDetailResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a checklist with its items",
+        "tags": ["Cards"]
+      },
       "patch": {
         "operationId": "updateChecklist",
         "parameters": [
@@ -3047,6 +3139,48 @@
       }
     },
     "/lists/{listPublicId}": {
+      "get": {
+        "operationId": "getList",
+        "parameters": [
+          {
+            "name": "listPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDetailResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a list",
+        "tags": ["Lists"]
+      },
       "delete": {
         "operationId": "deleteList",
         "parameters": [
@@ -4394,6 +4528,56 @@
       }
     },
     "/workspaces/{workspacePublicId}/webhooks/{webhookPublicId}": {
+      "get": {
+        "operationId": "getWebhook",
+        "parameters": [
+          {
+            "name": "workspacePublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhookPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a webhook",
+        "tags": ["Webhooks"]
+      },
       "patch": {
         "operationId": "updateWebhook",
         "parameters": [
@@ -4911,6 +5095,95 @@
         "tags": ["Workspaces"]
       }
     },
+    "/workspaces/{workspacePublicId}/subscriptions": {
+      "get": {
+        "operationId": "getWorkspaceSubscriptions",
+        "parameters": [
+          {
+            "name": "workspacePublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSubscriptionListResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List a workspace's billing subscriptions",
+        "tags": ["Workspaces"],
+        "x-internal": true
+      }
+    },
+    "/workspaces/{workspacePublicId}/members": {
+      "get": {
+        "operationId": "getWorkspaceMembers",
+        "parameters": [
+          {
+            "name": "workspacePublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMemberListResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List a workspace's members",
+        "tags": ["Workspaces"]
+      }
+    },
     "/workspaces/{workspacePublicId}/search": {
       "get": {
         "operationId": "searchWorkspace",
@@ -5112,9 +5385,6 @@
           "size": {
             "type": "number"
           },
-          "s3Key": {
-            "type": "string"
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -5127,7 +5397,6 @@
           "originalFilename",
           "contentType",
           "size",
-          "s3Key",
           "createdAt"
         ],
         "additionalProperties": false
@@ -5168,8 +5437,9 @@
       "ConfirmAttachmentDto": {
         "type": "object",
         "properties": {
-          "s3Key": {
-            "type": "string"
+          "key": {
+            "type": "string",
+            "description": "The key returned by the upload URL endpoint."
           },
           "filename": {
             "type": "string"
@@ -5187,7 +5457,7 @@
           }
         },
         "required": [
-          "s3Key",
+          "key",
           "filename",
           "originalFilename",
           "contentType",
@@ -6457,6 +6727,41 @@
         "required": ["publicId", "comment"],
         "additionalProperties": false
       },
+      "CommentDetailResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "User ID of the author, as in card activity. Null if the user was deleted.",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "comment",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "CardDetailDto_Output": {
         "type": "object",
         "properties": {
@@ -6524,9 +6829,6 @@
                 "contentType": {
                   "type": "string"
                 },
-                "s3Key": {
-                  "type": "string"
-                },
                 "originalFilename": {
                   "type": "string",
                   "nullable": true
@@ -6547,7 +6849,6 @@
               "required": [
                 "publicId",
                 "contentType",
-                "s3Key",
                 "originalFilename",
                 "size",
                 "url",
@@ -7189,6 +7490,12 @@
                   "required": ["publicId", "filename", "originalFilename"],
                   "additionalProperties": false,
                   "nullable": true
+                },
+                "mergedLabels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -7223,6 +7530,45 @@
           }
         },
         "required": ["activities", "nextCursor"],
+        "additionalProperties": false
+      },
+      "ChecklistDetailResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cardPublicId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "completed": {
+                  "type": "boolean"
+                },
+                "index": {
+                  "type": "number",
+                  "description": "Zero-based position in the checklist."
+                }
+              },
+              "required": ["publicId", "title", "completed", "index"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["publicId", "name", "cardPublicId", "items"],
         "additionalProperties": false
       },
       "UpdateChecklistDto": {
@@ -7661,6 +8007,22 @@
           }
         },
         "required": ["publicId", "name"],
+        "additionalProperties": false
+      },
+      "ListDetailResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "boardPublicId": {
+            "type": "string"
+          }
+        },
+        "required": ["publicId", "name", "boardPublicId"],
         "additionalProperties": false
       },
       "DeleteListResponseDto_Output": {
@@ -8518,8 +8880,22 @@
               "required": ["publicId", "role", "status", "createdAt", "user"],
               "additionalProperties": false
             }
-          },
-          "subscriptions": {
+          }
+        },
+        "required": [
+          "publicId",
+          "name",
+          "slug",
+          "showEmailsToMembers",
+          "weekStartDay",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceSubscriptionListResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -8568,15 +8944,65 @@
             }
           }
         },
-        "required": [
-          "publicId",
-          "name",
-          "slug",
-          "showEmailsToMembers",
-          "weekStartDay",
-          "members",
-          "subscriptions"
-        ],
+        "required": ["results"],
+        "additionalProperties": false
+      },
+      "WorkspaceMemberListResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["id", "name", "image"],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": ["publicId", "role", "status", "createdAt", "user"],
+              "additionalProperties": false
+            },
+            "description": "The workspace's members."
+          }
+        },
+        "required": ["results"],
         "additionalProperties": false
       },
       "SearchResponseDto_Output": {

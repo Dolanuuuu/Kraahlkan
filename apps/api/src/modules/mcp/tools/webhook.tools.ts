@@ -10,9 +10,14 @@ import { z } from "zod";
 
 import {
   CreateWebhookSchema,
+  DeleteWebhookResponseDto,
+  TestWebhookResponseDto,
   UpdateWebhookSchema,
+  WebhookListResponseDto,
+  WebhookResponseDto,
 } from "../../webhook/dto/webhook.dto.js";
 import { WebhookService } from "../../webhook/webhook.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { webhookPublicId, workspacePublicId } from "./public-ids.js";
 
@@ -45,13 +50,32 @@ export class WebhookTools {
       "List a workspace's webhooks. Requires workspace manage permission.",
     parameters: WorkspaceIdSchema,
   })
+  @McpResponse(WebhookListResponseDto)
   async listWebhooks(
     @Payload() args: z.infer<typeof WorkspaceIdSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: McpRequest,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.webhookService.list({ ...args, userId: user.id });
+    return {
+      results: await this.webhookService.list({ ...args, userId: user.id }),
+    };
+  }
+
+  @Tool({
+    name: "get_webhook",
+    description:
+      "Get one of a workspace's webhooks. Requires workspace manage permission.",
+    parameters: WebhookIdSchema,
+  })
+  @McpResponse(WebhookResponseDto)
+  async getWebhook(
+    @Payload() args: z.infer<typeof WebhookIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.webhookService.get({ ...args, userId: user.id });
   }
 
   @Tool({
@@ -59,6 +83,7 @@ export class WebhookTools {
     description: "Create a webhook for a workspace (HTTPS, public hosts only).",
     parameters: CreateWebhookWithWorkspaceSchema,
   })
+  @McpResponse(WebhookResponseDto)
   async createWebhook(
     @Payload() args: z.infer<typeof CreateWebhookWithWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -73,6 +98,7 @@ export class WebhookTools {
     description: "Update a workspace webhook.",
     parameters: UpdateWebhookWithIdSchema,
   })
+  @McpResponse(WebhookResponseDto)
   async updateWebhook(
     @Payload() args: z.infer<typeof UpdateWebhookWithIdSchema>,
     @Ctx() _context: unknown,
@@ -87,6 +113,7 @@ export class WebhookTools {
     description: "Delete a workspace webhook.",
     parameters: WebhookIdSchema,
   })
+  @McpResponse(DeleteWebhookResponseDto)
   async deleteWebhook(
     @Payload() args: z.infer<typeof WebhookIdSchema>,
     @Ctx() _context: unknown,
@@ -101,6 +128,7 @@ export class WebhookTools {
     description: "Send a test payload to a workspace webhook.",
     parameters: WebhookIdSchema,
   })
+  @McpResponse(TestWebhookResponseDto)
   async testWebhook(
     @Payload() args: z.infer<typeof WebhookIdSchema>,
     @Ctx() _context: unknown,

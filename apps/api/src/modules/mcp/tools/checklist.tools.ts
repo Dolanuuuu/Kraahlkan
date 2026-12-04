@@ -10,11 +10,16 @@ import { z } from "zod";
 
 import { ChecklistService } from "../../checklist/checklist.service.js";
 import {
+  ChecklistDetailResponseDto,
+  ChecklistItemResponseDto,
+  ChecklistResponseDto,
   CreateChecklistItemSchema,
   CreateChecklistSchema,
+  DeleteChecklistResponseDto,
   UpdateChecklistItemSchema,
   UpdateChecklistSchema,
 } from "../../checklist/dto/checklist.dto.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import {
   cardPublicId,
@@ -30,7 +35,7 @@ const UpdateChecklistWithIdSchema = UpdateChecklistSchema.extend({
   checklistPublicId,
 });
 
-const DeleteChecklistSchema = z.object({
+const ChecklistIdSchema = z.object({
   checklistPublicId,
 });
 
@@ -54,10 +59,26 @@ export class ChecklistTools {
   constructor(private readonly checklistService: ChecklistService) {}
 
   @Tool({
+    name: "get_checklist",
+    description: "Get a checklist with its items, in order.",
+    parameters: ChecklistIdSchema,
+  })
+  @McpResponse(ChecklistDetailResponseDto)
+  async getChecklist(
+    @Payload() args: z.infer<typeof ChecklistIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: { user?: unknown } | undefined,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.checklistService.get({ ...args, userId: user.id });
+  }
+
+  @Tool({
     name: "create_checklist",
     description: "Add a checklist to a card, on behalf of the current user.",
     parameters: CreateChecklistWithCardSchema,
   })
+  @McpResponse(ChecklistResponseDto)
   async createChecklist(
     @Payload() args: z.infer<typeof CreateChecklistWithCardSchema>,
     @Ctx() _context: unknown,
@@ -76,6 +97,7 @@ export class ChecklistTools {
     description: "Update a checklist's name, on behalf of the current user.",
     parameters: UpdateChecklistWithIdSchema,
   })
+  @McpResponse(ChecklistResponseDto)
   async updateChecklist(
     @Payload() args: z.infer<typeof UpdateChecklistWithIdSchema>,
     @Ctx() _context: unknown,
@@ -92,10 +114,11 @@ export class ChecklistTools {
   @Tool({
     name: "delete_checklist",
     description: "Delete a checklist, on behalf of the current user.",
-    parameters: DeleteChecklistSchema,
+    parameters: ChecklistIdSchema,
   })
+  @McpResponse(DeleteChecklistResponseDto)
   async deleteChecklist(
-    @Payload() args: z.infer<typeof DeleteChecklistSchema>,
+    @Payload() args: z.infer<typeof ChecklistIdSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
@@ -111,6 +134,7 @@ export class ChecklistTools {
     description: "Add an item to a checklist, on behalf of the current user.",
     parameters: CreateChecklistItemWithChecklistSchema,
   })
+  @McpResponse(ChecklistItemResponseDto)
   async createChecklistItem(
     @Payload() args: z.infer<typeof CreateChecklistItemWithChecklistSchema>,
     @Ctx() _context: unknown,
@@ -130,6 +154,7 @@ export class ChecklistTools {
       "Update a checklist item's title or completed state, or move it (index, afterItemPublicId or beforeItemPublicId), on behalf of the current user.",
     parameters: UpdateChecklistItemWithIdSchema,
   })
+  @McpResponse(ChecklistItemResponseDto)
   async updateChecklistItem(
     @Payload() args: z.infer<typeof UpdateChecklistItemWithIdSchema>,
     @Ctx() _context: unknown,
@@ -144,6 +169,7 @@ export class ChecklistTools {
     description: "Delete a checklist item, on behalf of the current user.",
     parameters: DeleteChecklistItemSchema,
   })
+  @McpResponse(DeleteChecklistResponseDto)
   async deleteChecklistItem(
     @Payload() args: z.infer<typeof DeleteChecklistItemSchema>,
     @Ctx() _context: unknown,
