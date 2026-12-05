@@ -44,8 +44,7 @@ const cardDetail = {
   publicId: "card_1234567",
   dueDate: new Date("2026-03-01T00:00:00.000Z"),
   attachments: [],
-  activities: [{ createdAt: new Date("2026-01-01T00:00:00.000Z") }],
-  list: { board: { workspace: { members: [] } } },
+  members: [{ publicId: "member_1234", email: "ann@example.com" }],
 };
 
 let service: CardService;
@@ -79,6 +78,16 @@ beforeEach(() => {
   service = new CardService();
 });
 
+// For methods that end by returning the card or comment as GET does.
+const stubDetail = () => {
+  vi.spyOn(service, "byId").mockImplementation(
+    async ({ cardPublicId }) => ({ publicId: cardPublicId }) as never,
+  );
+  vi.spyOn(service, "getComment").mockImplementation(
+    async ({ commentPublicId }) => ({ publicId: commentPublicId }) as never,
+  );
+};
+
 describe("CardService.byId", () => {
   beforeEach(() => {
     vi.spyOn(cardRepo, "getWithListAndMembersByPublicId").mockResolvedValue(
@@ -95,7 +104,21 @@ describe("CardService.byId", () => {
 
     expect(permissions.assertPermission).not.toHaveBeenCalled();
     expect(result.dueDate).toBe("2026-03-01T00:00:00.000Z");
-    expect(result.activities[0]?.createdAt).toBe("2026-01-01T00:00:00.000Z");
+    expect(result.members).toEqual([{ publicId: "member_1234" }]);
+  });
+
+  it("shows member emails on public boards only to workspace members", async () => {
+    vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
+      cardMeta("public") as never,
+    );
+    vi.spyOn(permissions, "hasPermission").mockResolvedValue(true);
+
+    const result = await service.byId({
+      cardPublicId: "card_1234567",
+      userId: "user_2",
+    });
+
+    expect(result.members).toEqual(cardDetail.members);
   });
 
   it("rejects anonymous callers on private boards", async () => {
@@ -171,10 +194,13 @@ describe("archived cards", () => {
   );
 
   it("archives with card:edit, logs it and fires the webhook", async () => {
+    stubDetail();
     stubCard(cardMeta());
     vi.spyOn(cardRepo, "archive").mockResolvedValue(true);
 
-    expect(await service.archive(input)).toEqual({ success: true });
+    expect(await service.archive(input)).toEqual({
+      publicId: "card_1234567",
+    });
     expect(permissions.assertCanEdit).toHaveBeenCalledWith(
       expect.anything(),
       "user_1",
@@ -205,7 +231,8 @@ describe("archived cards", () => {
     expect(cardActivityRepo.create).not.toHaveBeenCalled();
   });
 
-  it("unarchives and returns the list it went to", async () => {
+  it("unarchives and returns the card", async () => {
+    stubDetail();
     vi.spyOn(cardRepo, "unarchive").mockResolvedValue({
       id: 9,
       publicId: "list_7654321",
@@ -213,7 +240,7 @@ describe("archived cards", () => {
     });
 
     expect(await service.unarchive(input)).toEqual({
-      list: { publicId: "list_7654321", name: "First" },
+      publicId: "card_1234567",
     });
     expect(permissions.assertCanEdit).toHaveBeenCalled();
     expect(cardActivityRepo.create).toHaveBeenCalledWith(
@@ -283,6 +310,40 @@ describe("CardService.getActivities", () => {
     expect(result).toMatchObject({ nextCursor: "activity_123" });
   });
 
+  it("hides emails from anonymous callers on public boards", async () => {
+    vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
+      cardMeta("public") as never,
+    );
+    vi.spyOn(cardActivityRepo, "getPaginatedActivities").mockResolvedValue({
+      activities: [
+        {
+          publicId: "activity_123",
+          type: "card.created",
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+          user: { id: "user_1", name: "Ann", email: "ann@x.com", image: null },
+          member: {
+            publicId: "member_1234",
+            user: {
+              id: "user_1",
+              name: "Ann",
+              email: "ann@x.com",
+              image: null,
+            },
+          },
+        },
+      ],
+      nextCursor: null,
+    } as never);
+
+    const result = await service.getActivities({
+      cardPublicId: "card_1234567",
+      limit: 5,
+      order: "oldest",
+    });
+
+    expect(JSON.stringify(result)).not.toContain("ann@x.com");
+  });
+
   it("rejects a cursor that no longer matches a row with 400", async () => {
     vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
       cardMeta("public") as never,
@@ -315,6 +376,7 @@ describe("CardService.create", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
       list as never,
     );
@@ -355,8 +417,9 @@ describe("CardService.create", () => {
 
     expect(result.publicId).toBe("card_new1234");
     const payload = vi.mocked(webhook.sendWebhooksForWorkspace).mock
-      .calls[0]?.[2] as { data: { user?: { name: string } } };
+      .calls[0]?.[2] as { data: { card: object; user?: { name: string } } };
     expect(JSON.stringify(payload)).toContain("Henry");
+    expect(payload.data.card).not.toHaveProperty("id");
   });
 });
 
@@ -381,6 +444,7 @@ describe("CardService.update", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(existing);
   });
 
@@ -430,7 +494,7 @@ describe("CardService.update", () => {
     expect(reorder).not.toHaveBeenCalled();
   });
 
-  it("logs a due date added activity and returns an ISO due date", async () => {
+  it("logs a due date added activity and returns the card", async () => {
     vi.spyOn(cardRepo, "update").mockResolvedValue(updated);
 
     const result = await service.update({
@@ -440,7 +504,7 @@ describe("CardService.update", () => {
       userName: "Henry",
     });
 
-    expect(result.dueDate).toBe("2026-04-01T00:00:00.000Z");
+    expect(result).toEqual({ publicId: "card_1234567" });
     expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
       expect.anything(),
       [expect.objectContaining({ type: "card.updated.dueDate.added" })],
@@ -678,6 +742,7 @@ describe("paused members", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
       list as never,
     );

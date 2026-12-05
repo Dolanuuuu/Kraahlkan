@@ -25,6 +25,7 @@ import {
   assertCanEdit,
   assertPermission,
   filterBoardAssignable,
+  hasPermission,
 } from "@kan/server/utils/permissions";
 import {
   createCardWebhookPayload,
@@ -40,6 +41,11 @@ import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
 
 const log = createLogger("card");
+
+const withoutEmail = <T extends { email?: unknown }>({
+  email: _email,
+  ...rest
+}: T) => rest;
 
 const resolveCardSlot = (
   input: {
@@ -252,15 +258,14 @@ export class CardService {
       createCardWebhookPayload(
         "card.created",
         {
-          id: String(newCard.id),
           publicId: newCard.publicId,
           title: input.title,
           description: input.description,
           dueDate: input.dueDate ?? null,
-          listId: list.publicId,
+          listPublicId: list.publicId,
         },
         {
-          boardId: list.boardPublicId,
+          boardPublicId: list.boardPublicId,
           boardName: list.boardName,
           listName: list.name,
           user: { id: userId, name: input.userName },
@@ -272,7 +277,7 @@ export class CardService {
 
     publishBoardChange(list.boardId, newCard.publicId);
 
-    return newCard;
+    return this.byId({ cardPublicId: newCard.publicId, userId });
   }
 
   async addComment(input: {
@@ -328,7 +333,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return newComment;
+    return this.getComment({ ...input, commentPublicId: newComment.publicId });
   }
 
   async getComment(input: {
@@ -442,7 +447,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return updatedComment;
+    return this.getComment(input);
   }
 
   async deleteComment(input: {
@@ -677,7 +682,12 @@ export class CardService {
     return { success: true };
   }
 
-  async byId(input: { cardPublicId: string; userId?: string }) {
+  // Cards on public boards can be read signed out, so emails are only shown
+  // to workspace members.
+  private async getViewableCard(input: {
+    cardPublicId: string;
+    userId?: string;
+  }) {
     const card = await cardRepo.getWorkspaceAndCardIdByCardPublicId(
       db,
       input.cardPublicId,
@@ -699,7 +709,17 @@ export class CardService {
         workspaceId: card.workspaceId,
         type: card.boardType,
       });
+      return { card, showEmails: true };
     }
+
+    const showEmails =
+      !!input.userId &&
+      (await hasPermission(db, input.userId, card.workspaceId, "card:view"));
+    return { card, showEmails };
+  }
+
+  async byId(input: { cardPublicId: string; userId?: string }) {
+    const { showEmails } = await this.getViewableCard(input);
 
     const result = await cardRepo.getWithListAndMembersByPublicId(
       db,
@@ -732,44 +752,10 @@ export class CardService {
       }),
     );
 
-    const resolveAvatarUrl = createAvatarUrlResolver();
-    const workspaceWithAvatarUrls = {
-      ...result.list.board.workspace,
-      // Only offer people who belong on this board as assignees/mentions.
-      members: await Promise.all(
-        (
-          await filterBoardAssignable(
-            db,
-            { id: card.boardId, type: card.boardType },
-            result.list.board.workspace.members,
-          )
-        ).map(async (member) => {
-          if (!member.user?.image) {
-            return member;
-          }
-
-          const avatarUrl = await resolveAvatarUrl(member.user.image);
-          return {
-            ...member,
-            user: {
-              ...member.user,
-              image: avatarUrl,
-            },
-          };
-        }),
-      ),
-    };
-
     return toJson({
       ...result,
       attachments: attachmentsWithUrls,
-      list: {
-        ...result.list,
-        board: {
-          ...result.list.board,
-          workspace: workspaceWithAvatarUrls,
-        },
-      },
+      members: showEmails ? result.members : result.members.map(withoutEmail),
     });
   }
 
@@ -780,28 +766,7 @@ export class CardService {
     order: "oldest" | "newest";
     userId?: string;
   }) {
-    const card = await cardRepo.getWorkspaceAndCardIdByCardPublicId(
-      db,
-      input.cardPublicId,
-    );
-
-    if (!card)
-      throw new NotFoundException(
-        `Card with public ID ${input.cardPublicId} not found`,
-      );
-
-    if (card.workspaceVisibility === "private" || card.archivedAt) {
-      const userId = input.userId;
-
-      if (!userId) throw new UnauthorizedException(`User not authenticated`);
-
-      await assertPermission(db, userId, card.workspaceId, "card:view");
-      await assertBoardAccess(db, userId, {
-        id: card.boardId,
-        workspaceId: card.workspaceId,
-        type: card.boardType,
-      });
-    }
+    const { card, showEmails } = await this.getViewableCard(input);
 
     const result = await cardActivityRepo
       .getPaginatedActivities(db, card.id, {
@@ -852,7 +817,16 @@ export class CardService {
         : mergedActivities;
 
     return toJson({
-      activities: orderedActivities,
+      results: showEmails
+        ? orderedActivities
+        : orderedActivities.map((activity) => ({
+            ...activity,
+            user: activity.user && withoutEmail(activity.user),
+            member: activity.member && {
+              ...activity.member,
+              user: activity.member.user && withoutEmail(activity.member.user),
+            },
+          })),
       nextCursor: result.nextCursor,
     });
   }
@@ -1113,7 +1087,7 @@ export class CardService {
     const currentWebhookListName = movedToList?.name ?? existingCard.list.name;
 
     if (movedToList) {
-      webhookChanges.listId = {
+      webhookChanges.listPublicId = {
         from: existingCard.list.publicId,
         to: movedToList.publicId,
       };
@@ -1126,15 +1100,14 @@ export class CardService {
       createCardWebhookPayload(
         movedToNewList ? "card.moved" : "card.updated",
         {
-          id: String(result.id),
           publicId: result.publicId,
           title: result.title,
           description: result.description,
           dueDate: result.dueDate,
-          listId: currentWebhookListPublicId,
+          listPublicId: currentWebhookListPublicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: currentWebhookListName,
           user: { id: userId, name: input.userName },
@@ -1150,7 +1123,7 @@ export class CardService {
     if (newList && newList.boardId !== card.boardId)
       publishBoardChange(newList.boardId, input.cardPublicId);
 
-    return toJson(result);
+    return this.byId(input);
   }
 
   async delete(input: {
@@ -1233,7 +1206,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { success: true };
+    return this.byId(input);
   }
 
   async unarchive(input: {
@@ -1269,7 +1242,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { list: { publicId: list.publicId, name: list.name } };
+    return this.byId(input);
   }
 
   private async getEditableCard(input: {
@@ -1314,15 +1287,14 @@ export class CardService {
       createCardWebhookPayload(
         event,
         {
-          id: String(fullCard.id),
           publicId: fullCard.publicId,
           title: fullCard.title,
           description: fullCard.description,
           dueDate: fullCard.dueDate,
-          listId: fullCard.list.publicId,
+          listPublicId: fullCard.list.publicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: fullCard.list.name,
           user: { id: user.userId, name: user.userName },
@@ -1512,6 +1484,6 @@ export class CardService {
 
     publishBoardChange(targetList.boardId, newCard.publicId);
 
-    return { publicId: newCard.publicId };
+    return this.byId({ cardPublicId: newCard.publicId, userId: input.userId });
   }
 }

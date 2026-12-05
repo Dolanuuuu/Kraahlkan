@@ -48,7 +48,9 @@ describe("WorkspaceController", () => {
     const members = [{ publicId: "member_12345" }];
     mockWorkspaceService.members.mockResolvedValue(members);
 
-    expect(await controller.members(user as never, "workspace_12345")).toEqual({
+    expect(
+      await controller.members(user as never, "workspace_12345", {}),
+    ).toEqual({
       results: members,
     });
     expect(mockWorkspaceService.members).toHaveBeenCalledWith({
@@ -147,9 +149,7 @@ describe("WorkspaceController", () => {
   it("passes the current user's id and path param through to delete", async () => {
     mockWorkspaceService.delete.mockResolvedValue({ success: true });
 
-    expect(await controller.delete(user as never, "workspace_12345")).toEqual({
-      success: true,
-    });
+    await controller.delete(user as never, "workspace_12345");
     expect(mockWorkspaceService.delete).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       userId: "user_1",

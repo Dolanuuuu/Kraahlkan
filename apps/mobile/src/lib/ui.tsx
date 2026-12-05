@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
-import type { TextInputProps, TextStyle } from "react-native";
+import type { ComponentRef, ReactNode, Ref } from "react";
+import type { StyleProp, TextInputProps, TextStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { format, isSameYear } from "date-fns";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -414,19 +414,84 @@ const makeStyles = (colors: Colors) =>
         paddingHorizontal: 12,
         paddingVertical: 8,
       },
-      menuLabel: {
-        flexDirection: "row",
-        alignItems: "center",
-        minHeight: 24,
+      dueValue: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
+      // iOS grouped rows; the gap shows the block's colour as dividers.
+      group: {
+        gap: StyleSheet.hairlineWidth,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.tile,
+        backgroundColor: colors.tile,
+        overflow: "hidden",
       },
-      dueValue: { flex: 1, alignSelf: "stretch", alignItems: "flex-start" },
-      dueLabel: {
-        position: "absolute",
-        inset: 0,
+      groupCell: { backgroundColor: colors.card },
+      groupRow: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: colors.background,
-        pointerEvents: "none",
+        gap: 12,
+        minHeight: 44,
+        paddingHorizontal: 16,
+        backgroundColor: colors.card,
+      },
+      groupLabel: { fontSize: 15, color: colors.text },
+      groupValue: {
+        flex: 1,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        gap: 6,
+        minHeight: 44,
+      },
+      sheetBody: { paddingHorizontal: 20, paddingTop: 24, gap: 12 },
+      sheetTitleInput: {
+        padding: 0,
+        fontSize: 16,
+        fontWeight: "500",
+        color: colors.text,
+      },
+      chips: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: 6,
+      },
+      chip: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        minHeight: 26,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: colors.checkbox,
+        paddingHorizontal: 8,
+      },
+      chipText: { fontSize: 12, color: colors.prose },
+      sheetFooter: {
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        marginTop: 16,
+        borderTopWidth: 1,
+        borderTopColor: colors.tile,
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+      },
+      addCard: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginTop: 4,
+        borderRadius: 6,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+      },
+      addCardText: { fontSize: 12, color: colors.muted },
+      addCardIcon: {
+        width: 24,
+        height: 24,
+        marginLeft: "auto",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: 5,
       },
       commentInput: { minHeight: 72, textAlignVertical: "top" },
       checkText: { flex: 1, fontSize: 13, lineHeight: 20, color: colors.text },
@@ -511,12 +576,14 @@ export function Button({
   title,
   onPress,
   loading,
+  disabled,
   icon,
   variant = "primary",
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   variant?: "primary" | "secondary" | "link";
 }) {
@@ -536,12 +603,13 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={loading}
+      disabled={loading || disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         secondary && styles.buttonSecondary,
         pressed && { opacity: 0.8 },
+        disabled && { opacity: 0.5 },
       ]}
     >
       {loading ? (
@@ -718,3 +786,63 @@ export function ChecklistProgress({
 
 export const formatDate = (date: Date) =>
   format(date, isSameYear(date, new Date()) ? "do MMM" : "do MMM yyyy");
+
+// Edits in place and saves on blur, or on unmount if the screen closes first.
+export function InlineInput({
+  ref,
+  multiline = true,
+  value,
+  label,
+  style,
+  maxLength,
+  onSave,
+  onEmpty,
+}: {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+  multiline?: boolean;
+  value: string;
+  label: string;
+  maxLength: number;
+  style: StyleProp<TextStyle>;
+  onSave: (value: string) => void;
+  onEmpty?: () => void;
+}) {
+  const { colors } = useTheme();
+  const [draft, setDraft] = useState<string | null>(null);
+  const latest = useRef({ draft, value, onSave });
+  useEffect(() => {
+    latest.current = { draft, value, onSave };
+  });
+  useEffect(
+    () => () => {
+      const { draft, value, onSave } = latest.current;
+      if (draft?.trim() && draft.trim() !== value) onSave(draft.trim());
+    },
+    [],
+  );
+
+  return (
+    <TextInput
+      ref={ref}
+      accessibilityLabel={label}
+      style={[{ padding: 0 }, style]}
+      value={draft ?? value}
+      onFocus={() => setDraft(value)}
+      onChangeText={(text) => setDraft(text.replace(/\s*\n\s*/g, " "))}
+      onEndEditing={() => {
+        // Can fire again after the draft is cleared; that's not an edit.
+        if (draft === null) return;
+        const next = draft.trim();
+        latest.current.draft = null;
+        setDraft(null);
+        if (!next) onEmpty?.();
+        else if (next !== value) onSave(next);
+      }}
+      multiline={multiline}
+      submitBehavior="blurAndSubmit"
+      returnKeyType="done"
+      maxLength={maxLength}
+      selectionColor={colors.text}
+    />
+  );
+}

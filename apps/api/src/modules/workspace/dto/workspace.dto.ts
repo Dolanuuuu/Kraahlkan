@@ -1,6 +1,8 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
+import { memberStatuses } from "@kan/db/schema";
+
 const PlanSchema = z.enum(["free", "team", "pro", "enterprise"]);
 
 export const WorkspaceListItemSchema = z.object({
@@ -70,7 +72,7 @@ export const WorkspaceMemberDetailSchema = z.object({
   publicId: z.string(),
   email: z.string().optional(),
   role: z.string(),
-  status: z.string(),
+  status: z.enum(memberStatuses),
   createdAt: z.iso.datetime(),
   user: z
     .object({
@@ -81,6 +83,10 @@ export const WorkspaceMemberDetailSchema = z.object({
     })
     .nullable(),
 });
+
+export class WorkspaceMemberDetailDto extends createZodDto(
+  WorkspaceMemberDetailSchema,
+) {}
 
 const WorkspaceSubscriptionSchema = z.object({
   plan: z.string(),
@@ -111,6 +117,20 @@ export const WorkspaceSubscriptionListResponseSchema = z.object({
 
 export class WorkspaceSubscriptionListResponseDto extends createZodDto(
   WorkspaceSubscriptionListResponseSchema,
+) {}
+
+export const WorkspaceMembersQuerySchema = z.object({
+  boardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe(
+      "Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.",
+    ),
+});
+
+export class WorkspaceMembersQueryDto extends createZodDto(
+  WorkspaceMembersQuerySchema,
 ) {}
 
 export const WorkspaceMemberListResponseSchema = z.object({
@@ -165,18 +185,18 @@ export const CreateWorkspaceSchema = z.object({
 
 export class CreateWorkspaceDto extends createZodDto(CreateWorkspaceSchema) {}
 
-export const WorkspaceCreateResponseSchema = z.object({
+export const WorkspaceSummarySchema = z.object({
   publicId: z.string(),
   name: z.string(),
   slug: z.string(),
   description: z.string().nullable(),
   plan: PlanSchema,
   cardPrefix: z.string(),
+  showEmailsToMembers: z.boolean(),
+  weekStartDay: z.number(),
 });
 
-export class WorkspaceCreateResponseDto extends createZodDto(
-  WorkspaceCreateResponseSchema,
-) {}
+export class WorkspaceSummaryDto extends createZodDto(WorkspaceSummarySchema) {}
 
 export const UpdateWorkspaceSchema = z.object({
   name: z.string().min(3).max(64).optional().describe("New workspace name."),
@@ -204,20 +224,6 @@ export const UpdateWorkspaceSchema = z.object({
 });
 
 export class UpdateWorkspaceDto extends createZodDto(UpdateWorkspaceSchema) {}
-
-export const WorkspaceUpdateResponseSchema = z.object({
-  publicId: z.string(),
-  name: z.string(),
-  slug: z.string(),
-  description: z.string().nullable(),
-  plan: PlanSchema,
-  showEmailsToMembers: z.boolean().nullable(),
-  weekStartDay: z.number().nullable(),
-});
-
-export class WorkspaceUpdateResponseDto extends createZodDto(
-  WorkspaceUpdateResponseSchema,
-) {}
 
 export const WorkspaceDeleteResponseSchema = z.object({
   success: z.boolean(),

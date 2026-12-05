@@ -64,10 +64,6 @@ export interface ConfirmAttachmentDto {
   size: number;
 }
 
-export interface DeleteAttachmentResponseDtoOutput {
-  success: boolean;
-}
-
 export type BoardListResponseDtoOutputResultsItemListsItem = {
   publicId: string;
   name: string;
@@ -139,9 +135,20 @@ export interface CreateBoardDto {
   sourceBoardPublicId?: string;
 }
 
-export interface BoardCreateResponseDtoOutput {
+export type BoardSummaryDtoOutputVisibility = typeof BoardSummaryDtoOutputVisibility[keyof typeof BoardSummaryDtoOutputVisibility];
+
+
+export const BoardSummaryDtoOutputVisibility = {
+  private: 'private',
+  public: 'public',
+} as const;
+
+export interface BoardSummaryDtoOutput {
   publicId: string;
   name: string;
+  slug: string;
+  visibility: BoardSummaryDtoOutputVisibility;
+  isArchived: boolean;
 }
 
 export type BoardDetailDtoOutputVisibility = typeof BoardDetailDtoOutputVisibility[keyof typeof BoardDetailDtoOutputVisibility];
@@ -322,24 +329,24 @@ export interface BoardDetailDtoOutput {
 /**
  * @nullable
  */
-export type ArchivedCardsDtoOutputCardsItemArchivedBy = {
+export type ArchivedCardsDtoOutputResultsItemArchivedBy = {
   /** @nullable */
   name: string | null;
 } | null;
 
-export type ArchivedCardsDtoOutputCardsItemLabelsItem = {
+export type ArchivedCardsDtoOutputResultsItemLabelsItem = {
   publicId: string;
   name: string;
   /** @nullable */
   colourCode: string | null;
 };
 
-export type ArchivedCardsDtoOutputCardsItemList = {
+export type ArchivedCardsDtoOutputResultsItemList = {
   publicId: string;
   name: string;
 };
 
-export type ArchivedCardsDtoOutputCardsItem = {
+export type ArchivedCardsDtoOutputResultsItem = {
   publicId: string;
   title: string;
   /** @nullable */
@@ -349,13 +356,13 @@ export type ArchivedCardsDtoOutputCardsItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   archivedAt: string;
   /** @nullable */
-  archivedBy: ArchivedCardsDtoOutputCardsItemArchivedBy;
-  labels: ArchivedCardsDtoOutputCardsItemLabelsItem[];
-  list: ArchivedCardsDtoOutputCardsItemList;
+  archivedBy: ArchivedCardsDtoOutputResultsItemArchivedBy;
+  labels: ArchivedCardsDtoOutputResultsItemLabelsItem[];
+  list: ArchivedCardsDtoOutputResultsItemList;
 };
 
 export interface ArchivedCardsDtoOutput {
-  cards: ArchivedCardsDtoOutputCardsItem[];
+  results: ArchivedCardsDtoOutputResultsItem[];
   /**
      * Pass as cursor to get the next page. Null on the last page.
      * @minLength 12
@@ -403,16 +410,6 @@ export interface UpdateBoardDto {
   labelPublicIds?: string[];
 }
 
-export interface BoardUpdateResponseDtoOutput {
-  success?: boolean;
-  publicId?: string;
-  name?: string;
-}
-
-export interface SuccessResponseDtoOutput {
-  success: boolean;
-}
-
 export interface MoveBoardDto {
   /**
      * Public ID of the workspace to move the board to.
@@ -422,7 +419,7 @@ export interface MoveBoardDto {
 }
 
 export interface BoardSlugAvailabilityDtoOutput {
-  isReserved: boolean;
+  isAvailable: boolean;
 }
 
 export type BoardBySlugDtoOutputVisibility = typeof BoardBySlugDtoOutputVisibility[keyof typeof BoardBySlugDtoOutputVisibility];
@@ -568,17 +565,37 @@ export interface AddBoardMemberDto {
   role?: AddBoardMemberDtoRole;
 }
 
-export type BoardMemberRoleResultDtoOutputRole = typeof BoardMemberRoleResultDtoOutputRole[keyof typeof BoardMemberRoleResultDtoOutputRole];
+export type BoardMemberDtoOutputRole = typeof BoardMemberDtoOutputRole[keyof typeof BoardMemberDtoOutputRole];
 
 
-export const BoardMemberRoleResultDtoOutputRole = {
+export const BoardMemberDtoOutputRole = {
   admin: 'admin',
   member: 'member',
 } as const;
 
-export interface BoardMemberRoleResultDtoOutput {
+/**
+ * @nullable
+ */
+export type BoardMemberDtoOutputUser = {
+  /** @nullable */
+  id: string | null;
+  /** @nullable */
+  name: string | null;
+  email: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export interface BoardMemberDtoOutput {
   publicId: string;
-  role: BoardMemberRoleResultDtoOutputRole;
+  email: string;
+  status: string;
+  role: BoardMemberDtoOutputRole;
+  workspaceRole: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  user: BoardMemberDtoOutputUser;
 }
 
 /**
@@ -595,10 +612,6 @@ export const UpdateBoardMemberRoleDtoRole = {
 export interface UpdateBoardMemberRoleDto {
   /** New board role: 'admin' or 'member'. */
   role: UpdateBoardMemberRoleDtoRole;
-}
-
-export interface BoardMemberRemoveResponseDtoOutput {
-  publicId: string;
 }
 
 /**
@@ -649,131 +662,6 @@ export interface CreateCardDto {
   dueDate?: string | null;
 }
 
-export interface PublicIdResponseDtoOutput {
-  publicId: string;
-}
-
-export interface UpdateCardDto {
-  /**
-     * New card title.
-     * @minLength 1
-     * @maxLength 2000
-     */
-  title?: string;
-  /** New card description. Plain text, or markdown or HTML for formatting. */
-  description?: string;
-  /** Zero-based position in the card's list, or in listPublicId when moving; 0 is the top. */
-  index?: number;
-  /**
-     * Put the card straight after this card. Use instead of index.
-     * @minLength 12
-     */
-  afterCardPublicId?: string;
-  /**
-     * Put the card straight before this card. Use instead of index.
-     * @minLength 12
-     */
-  beforeCardPublicId?: string;
-  /**
-     * Public ID of a list to move the card to.
-     * @minLength 12
-     */
-  listPublicId?: string;
-  /**
-     * Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  dueDate?: string | null;
-}
-
-export interface CardUpdateResponseDtoOutput {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  dueDate: string | null;
-}
-
-export type UnarchiveCardResponseDtoOutputList = {
-  publicId: string;
-  name: string;
-};
-
-export interface UnarchiveCardResponseDtoOutput {
-  list: UnarchiveCardResponseDtoOutputList;
-}
-
-export interface DuplicateCardDto {
-  /**
-     * Public ID of the list to put the copy in.
-     * @minLength 12
-     */
-  listPublicId: string;
-  /**
-     * Zero-based position in that list. Defaults to the end.
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  index?: number;
-  /**
-     * Put the copy straight after this card. Use instead of index.
-     * @minLength 12
-     */
-  afterCardPublicId?: string;
-  /**
-     * Put the copy straight before this card. Use instead of index.
-     * @minLength 12
-     */
-  beforeCardPublicId?: string;
-  /**
-     * Title for the copy. Defaults to the original title.
-     * @minLength 1
-     * @maxLength 2000
-     */
-  title?: string;
-  /** Copy the card's labels. */
-  copyLabels: boolean;
-  /** Copy the card's assigned members. */
-  copyMembers: boolean;
-  /** Copy the card's checklists. */
-  copyChecklists: boolean;
-}
-
-export interface CommentDto {
-  /**
-     * Comment text. Plain text, or markdown or HTML for formatting.
-     * @minLength 1
-     */
-  comment: string;
-}
-
-export interface CommentResponseDtoOutput {
-  publicId: string;
-  comment: string;
-}
-
-export interface CommentDetailResponseDtoOutput {
-  publicId: string;
-  comment: string;
-  /**
-     * User ID of the author, as in card activity. Null if the user was deleted.
-     * @nullable
-     */
-  createdBy: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  updatedAt: string | null;
-}
-
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
   name: string;
@@ -820,41 +708,9 @@ export type CardDetailDtoOutputListBoardListsItem = {
   name: string;
 };
 
-export type CardDetailDtoOutputListBoardWorkspaceMembersItemStatus = typeof CardDetailDtoOutputListBoardWorkspaceMembersItemStatus[keyof typeof CardDetailDtoOutputListBoardWorkspaceMembersItemStatus];
-
-
-export const CardDetailDtoOutputListBoardWorkspaceMembersItemStatus = {
-  invited: 'invited',
-  active: 'active',
-  removed: 'removed',
-  paused: 'paused',
-} as const;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputListBoardWorkspaceMembersItemUser = {
-  /** @nullable */
-  id: string | null;
-  /** @nullable */
-  name: string | null;
-  email: string;
-  /** @nullable */
-  image: string | null;
-} | null;
-
-export type CardDetailDtoOutputListBoardWorkspaceMembersItem = {
-  publicId: string;
-  email: string;
-  status: CardDetailDtoOutputListBoardWorkspaceMembersItemStatus;
-  /** @nullable */
-  user: CardDetailDtoOutputListBoardWorkspaceMembersItemUser;
-};
-
 export type CardDetailDtoOutputListBoardWorkspace = {
   publicId: string;
   cardPrefix: string;
-  members: CardDetailDtoOutputListBoardWorkspaceMembersItem[];
 };
 
 export type CardDetailDtoOutputListBoard = {
@@ -893,124 +749,11 @@ export type CardDetailDtoOutputMembersItemUser = {
 
 export type CardDetailDtoOutputMembersItem = {
   publicId: string;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   status: CardDetailDtoOutputMembersItemStatus;
   /** @nullable */
   user: CardDetailDtoOutputMembersItemUser;
-};
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemFromList = {
-  publicId: string;
-  name: string;
-  index: number;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemToList = {
-  publicId: string;
-  name: string;
-  index: number;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemLabel = {
-  publicId: string;
-  name: string;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemComment = {
-  publicId: string;
-  comment: string;
-  /** @nullable */
-  createdBy: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  updatedAt: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  deletedAt: string | null;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemMemberUser = {
-  /** @nullable */
-  name: string | null;
-  email: string;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemMember = {
-  publicId: string;
-  /** @nullable */
-  user: CardDetailDtoOutputActivitiesItemMemberUser;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemUser = {
-  /** @nullable */
-  name: string | null;
-  email: string;
-} | null;
-
-export type CardDetailDtoOutputActivitiesItem = {
-  publicId: string;
-  type: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  /** @nullable */
-  fromIndex: number | null;
-  /** @nullable */
-  toIndex: number | null;
-  /** @nullable */
-  fromTitle: string | null;
-  /** @nullable */
-  toTitle: string | null;
-  /** @nullable */
-  fromDescription: string | null;
-  /** @nullable */
-  toDescription: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  fromDueDate: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  toDueDate: string | null;
-  /** @nullable */
-  fromList: CardDetailDtoOutputActivitiesItemFromList;
-  /** @nullable */
-  toList: CardDetailDtoOutputActivitiesItemToList;
-  /** @nullable */
-  label: CardDetailDtoOutputActivitiesItemLabel;
-  /** @nullable */
-  comment: CardDetailDtoOutputActivitiesItemComment;
-  /** @nullable */
-  member: CardDetailDtoOutputActivitiesItemMember;
-  /** @nullable */
-  user: CardDetailDtoOutputActivitiesItemUser;
 };
 
 export interface CardDetailDtoOutput {
@@ -1038,13 +781,107 @@ export interface CardDetailDtoOutput {
   checklists: CardDetailDtoOutputChecklistsItem[];
   list: CardDetailDtoOutputList;
   members: CardDetailDtoOutputMembersItem[];
-  activities: CardDetailDtoOutputActivitiesItem[];
+}
+
+export interface UpdateCardDto {
+  /**
+     * New card title.
+     * @minLength 1
+     * @maxLength 2000
+     */
+  title?: string;
+  /** New card description. Plain text, or markdown or HTML for formatting. */
+  description?: string;
+  /** Zero-based position in the card's list, or in listPublicId when moving; 0 is the top. */
+  index?: number;
+  /**
+     * Put the card straight after this card. Use instead of index.
+     * @minLength 12
+     */
+  afterCardPublicId?: string;
+  /**
+     * Put the card straight before this card. Use instead of index.
+     * @minLength 12
+     */
+  beforeCardPublicId?: string;
+  /**
+     * Public ID of a list to move the card to.
+     * @minLength 12
+     */
+  listPublicId?: string;
+  /**
+     * Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dueDate?: string | null;
+}
+
+export interface DuplicateCardDto {
+  /**
+     * Public ID of the list to put the copy in.
+     * @minLength 12
+     */
+  listPublicId: string;
+  /**
+     * Zero-based position in that list. Defaults to the end.
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  index?: number;
+  /**
+     * Put the copy straight after this card. Use instead of index.
+     * @minLength 12
+     */
+  afterCardPublicId?: string;
+  /**
+     * Put the copy straight before this card. Use instead of index.
+     * @minLength 12
+     */
+  beforeCardPublicId?: string;
+  /**
+     * Title for the copy. Defaults to the original title.
+     * @minLength 1
+     * @maxLength 2000
+     */
+  title?: string;
+  /** Copy the card's labels. */
+  copyLabels: boolean;
+  /** Copy the card's assigned members. */
+  copyMembers: boolean;
+  /** Copy the card's checklists. */
+  copyChecklists: boolean;
+}
+
+export interface CommentDto {
+  /**
+     * Comment text. Plain text, or markdown or HTML for formatting.
+     * @minLength 1
+     */
+  comment: string;
+}
+
+export interface CommentDetailResponseDtoOutput {
+  publicId: string;
+  comment: string;
+  /**
+     * User ID of the author, as in card activity. Null if the user was deleted.
+     * @nullable
+     */
+  createdBy: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  updatedAt: string | null;
 }
 
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemFromList = {
+export type ActivitiesResponseDtoOutputResultsItemFromList = {
   publicId: string;
   name: string;
   index: number;
@@ -1053,7 +890,7 @@ export type ActivitiesResponseDtoOutputActivitiesItemFromList = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemToList = {
+export type ActivitiesResponseDtoOutputResultsItemToList = {
   publicId: string;
   name: string;
   index: number;
@@ -1062,7 +899,7 @@ export type ActivitiesResponseDtoOutputActivitiesItemToList = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemLabel = {
+export type ActivitiesResponseDtoOutputResultsItemLabel = {
   publicId: string;
   name: string;
 } | null;
@@ -1070,7 +907,7 @@ export type ActivitiesResponseDtoOutputActivitiesItemLabel = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemComment = {
+export type ActivitiesResponseDtoOutputResultsItemComment = {
   publicId: string;
   comment: string;
   /** @nullable */
@@ -1090,12 +927,13 @@ export type ActivitiesResponseDtoOutputActivitiesItemComment = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemMemberUser = {
+export type ActivitiesResponseDtoOutputResultsItemMemberUser = {
   /** @nullable */
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
@@ -1103,21 +941,22 @@ export type ActivitiesResponseDtoOutputActivitiesItemMemberUser = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemMember = {
+export type ActivitiesResponseDtoOutputResultsItemMember = {
   publicId: string;
   /** @nullable */
-  user: ActivitiesResponseDtoOutputActivitiesItemMemberUser;
+  user: ActivitiesResponseDtoOutputResultsItemMemberUser;
 } | null;
 
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemUser = {
+export type ActivitiesResponseDtoOutputResultsItemUser = {
   /** @nullable */
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
@@ -1125,14 +964,14 @@ export type ActivitiesResponseDtoOutputActivitiesItemUser = {
 /**
  * @nullable
  */
-export type ActivitiesResponseDtoOutputActivitiesItemAttachment = {
+export type ActivitiesResponseDtoOutputResultsItemAttachment = {
   publicId: string;
   filename: string;
   /** @nullable */
   originalFilename: string | null;
 } | null;
 
-export type ActivitiesResponseDtoOutputActivitiesItem = {
+export type ActivitiesResponseDtoOutputResultsItem = {
   publicId: string;
   type: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
@@ -1160,24 +999,24 @@ export type ActivitiesResponseDtoOutputActivitiesItem = {
      */
   toDueDate: string | null;
   /** @nullable */
-  fromList: ActivitiesResponseDtoOutputActivitiesItemFromList;
+  fromList: ActivitiesResponseDtoOutputResultsItemFromList;
   /** @nullable */
-  toList: ActivitiesResponseDtoOutputActivitiesItemToList;
+  toList: ActivitiesResponseDtoOutputResultsItemToList;
   /** @nullable */
-  label: ActivitiesResponseDtoOutputActivitiesItemLabel;
+  label: ActivitiesResponseDtoOutputResultsItemLabel;
   /** @nullable */
-  comment: ActivitiesResponseDtoOutputActivitiesItemComment;
+  comment: ActivitiesResponseDtoOutputResultsItemComment;
   /** @nullable */
-  member: ActivitiesResponseDtoOutputActivitiesItemMember;
+  member: ActivitiesResponseDtoOutputResultsItemMember;
   /** @nullable */
-  user: ActivitiesResponseDtoOutputActivitiesItemUser;
+  user: ActivitiesResponseDtoOutputResultsItemUser;
   /** @nullable */
-  attachment: ActivitiesResponseDtoOutputActivitiesItemAttachment;
+  attachment: ActivitiesResponseDtoOutputResultsItemAttachment;
   mergedLabels?: string[];
 };
 
 export interface ActivitiesResponseDtoOutput {
-  activities: ActivitiesResponseDtoOutputActivitiesItem[];
+  results: ActivitiesResponseDtoOutputResultsItem[];
   /**
      * Pass as cursor to get the next page. Null on the last page.
      * @minLength 12
@@ -1209,15 +1048,6 @@ export interface UpdateChecklistDto {
      * @maxLength 255
      */
   name: string;
-}
-
-export interface ChecklistResponseDtoOutput {
-  publicId: string;
-  name: string;
-}
-
-export interface DeleteChecklistResponseDtoOutput {
-  success: boolean;
 }
 
 export interface CreateChecklistItemDto {
@@ -1358,8 +1188,6 @@ export interface DisconnectIntegrationDto {
   provider: DisconnectIntegrationDtoProvider;
 }
 
-export interface EmptyResponseDtoOutput { [key: string]: never }
-
 export interface AuthorizationUrlResponseDtoOutput {
   url: string;
 }
@@ -1431,10 +1259,6 @@ export interface CreateLabelDto {
   colourCode: string;
 }
 
-export interface DeleteLabelResponseDtoOutput {
-  success: boolean;
-}
-
 export interface CreateListDto {
   /**
      * List name.
@@ -1448,19 +1272,10 @@ export interface CreateListDto {
   boardPublicId: string;
 }
 
-export interface ListResponseDtoOutput {
-  publicId: string;
-  name: string;
-}
-
 export interface ListDetailResponseDtoOutput {
   publicId: string;
   name: string;
   boardPublicId: string;
-}
-
-export interface DeleteListResponseDtoOutput {
-  success: boolean;
 }
 
 export interface UpdateListDto {
@@ -1495,10 +1310,6 @@ export interface MemberInviteResponseDtoOutput {
   publicId: string;
 }
 
-export interface DeleteMemberResponseDtoOutput {
-  success: boolean;
-}
-
 /**
  * New workspace role: 'admin', 'member' or 'guest'.
  */
@@ -1516,9 +1327,38 @@ export interface UpdateMemberRoleDto {
   role: UpdateMemberRoleDtoRole;
 }
 
-export interface UpdateMemberRoleResponseDtoOutput {
-  success: boolean;
+export type WorkspaceMemberDetailDtoOutputStatus = typeof WorkspaceMemberDetailDtoOutputStatus[keyof typeof WorkspaceMemberDetailDtoOutputStatus];
+
+
+export const WorkspaceMemberDetailDtoOutputStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WorkspaceMemberDetailDtoOutputUser = {
+  /** @nullable */
+  id: string | null;
+  /** @nullable */
+  name: string | null;
+  email?: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export interface WorkspaceMemberDetailDtoOutput {
+  publicId: string;
+  email?: string;
   role: string;
+  status: WorkspaceMemberDetailDtoOutputStatus;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  user: WorkspaceMemberDetailDtoOutputUser;
 }
 
 export interface ActiveInviteLinkResponseDtoOutput {
@@ -1540,10 +1380,6 @@ export interface CreateInviteLinkResponseDtoOutput {
   expiresAt: string | null;
 }
 
-export interface DeactivateInviteLinkResponseDtoOutput {
-  success: boolean;
-}
-
 export interface InviteByCodeResponseDtoOutput {
   publicId: string;
   status: string;
@@ -1560,9 +1396,8 @@ export interface AcceptInviteLinkDto {
 }
 
 export interface AcceptInviteLinkResponseDtoOutput {
-  success: boolean;
-  workspacePublicId?: string;
-  workspaceSlug?: string;
+  workspacePublicId: string;
+  workspaceSlug: string;
 }
 
 export interface GetMyPermissionsResponseDtoOutput {
@@ -1620,7 +1455,7 @@ export interface PermissionActionDto {
   permission: PermissionActionDtoPermission;
 }
 
-export type GetWorkspaceRolesResponseDtoOutputRolesItem = {
+export type GetWorkspaceRolesResponseDtoOutputResultsItem = {
   /** @minLength 12 */
   publicId: string;
   name: string;
@@ -1631,10 +1466,10 @@ export type GetWorkspaceRolesResponseDtoOutputRolesItem = {
 };
 
 export interface GetWorkspaceRolesResponseDtoOutput {
-  roles: GetWorkspaceRolesResponseDtoOutputRolesItem[];
+  results: GetWorkspaceRolesResponseDtoOutputResultsItem[];
 }
 
-export type GetWorkspaceRolePermissionsResponseDtoOutputRolesItem = {
+export type GetWorkspaceRolePermissionsResponseDtoOutputResultsItem = {
   /** @minLength 12 */
   publicId: string;
   name: string;
@@ -1642,7 +1477,7 @@ export type GetWorkspaceRolePermissionsResponseDtoOutputRolesItem = {
 };
 
 export interface GetWorkspaceRolePermissionsResponseDtoOutput {
-  roles: GetWorkspaceRolePermissionsResponseDtoOutputRolesItem[];
+  results: GetWorkspaceRolePermissionsResponseDtoOutputResultsItem[];
 }
 
 export interface GetRolePermissionsResponseDtoOutput {
@@ -1677,13 +1512,6 @@ export interface UpdateUserDto {
   name?: string;
   /** New avatar image URL. */
   image?: string;
-}
-
-export interface UpdateUserResponseDtoOutput {
-  /** @nullable */
-  name: string | null;
-  /** @nullable */
-  image: string | null;
 }
 
 export interface SetPasswordDto {
@@ -1818,10 +1646,6 @@ export interface UpdateWebhookDto {
   active?: boolean;
 }
 
-export interface DeleteWebhookResponseDtoOutput {
-  success: boolean;
-}
-
 export interface TestWebhookResponseDtoOutput {
   success: boolean;
   statusCode?: number;
@@ -1885,6 +1709,16 @@ export interface WorkspaceWithBoardsResponseDtoOutput {
   boards: WorkspaceWithBoardsResponseDtoOutputBoardsItem[];
 }
 
+export type WorkspaceDetailResponseDtoOutputMembersItemStatus = typeof WorkspaceDetailResponseDtoOutputMembersItemStatus[keyof typeof WorkspaceDetailResponseDtoOutputMembersItemStatus];
+
+
+export const WorkspaceDetailResponseDtoOutputMembersItemStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
 /**
  * @nullable
  */
@@ -1902,7 +1736,7 @@ export type WorkspaceDetailResponseDtoOutputMembersItem = {
   publicId: string;
   email?: string;
   role: string;
-  status: string;
+  status: WorkspaceDetailResponseDtoOutputMembersItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
   /** @nullable */
@@ -1945,6 +1779,16 @@ export interface WorkspaceSubscriptionListResponseDtoOutput {
   results: WorkspaceSubscriptionListResponseDtoOutputResultsItem[];
 }
 
+export type WorkspaceMemberListResponseDtoOutputResultsItemStatus = typeof WorkspaceMemberListResponseDtoOutputResultsItemStatus[keyof typeof WorkspaceMemberListResponseDtoOutputResultsItemStatus];
+
+
+export const WorkspaceMemberListResponseDtoOutputResultsItemStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
 /**
  * @nullable
  */
@@ -1962,7 +1806,7 @@ export type WorkspaceMemberListResponseDtoOutputResultsItem = {
   publicId: string;
   email?: string;
   role: string;
-  status: string;
+  status: WorkspaceMemberListResponseDtoOutputResultsItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
   /** @nullable */
@@ -2030,24 +1874,26 @@ export interface CreateWorkspaceDto {
   slug?: string;
 }
 
-export type WorkspaceCreateResponseDtoOutputPlan = typeof WorkspaceCreateResponseDtoOutputPlan[keyof typeof WorkspaceCreateResponseDtoOutputPlan];
+export type WorkspaceSummaryDtoOutputPlan = typeof WorkspaceSummaryDtoOutputPlan[keyof typeof WorkspaceSummaryDtoOutputPlan];
 
 
-export const WorkspaceCreateResponseDtoOutputPlan = {
+export const WorkspaceSummaryDtoOutputPlan = {
   free: 'free',
   team: 'team',
   pro: 'pro',
   enterprise: 'enterprise',
 } as const;
 
-export interface WorkspaceCreateResponseDtoOutput {
+export interface WorkspaceSummaryDtoOutput {
   publicId: string;
   name: string;
   slug: string;
   /** @nullable */
   description: string | null;
-  plan: WorkspaceCreateResponseDtoOutputPlan;
+  plan: WorkspaceSummaryDtoOutputPlan;
   cardPrefix: string;
+  showEmailsToMembers: boolean;
+  weekStartDay: number;
 }
 
 export const UpdateWorkspaceDtoWeekStartDay = {  NUMBER_0: 0,
@@ -2078,33 +1924,6 @@ export interface UpdateWorkspaceDto {
   showEmailsToMembers?: boolean;
   /** First day of the week: 0 Sunday, 1 Monday or 6 Saturday. */
   weekStartDay?: typeof UpdateWorkspaceDtoWeekStartDay[keyof typeof UpdateWorkspaceDtoWeekStartDay];
-}
-
-export type WorkspaceUpdateResponseDtoOutputPlan = typeof WorkspaceUpdateResponseDtoOutputPlan[keyof typeof WorkspaceUpdateResponseDtoOutputPlan];
-
-
-export const WorkspaceUpdateResponseDtoOutputPlan = {
-  free: 'free',
-  team: 'team',
-  pro: 'pro',
-  enterprise: 'enterprise',
-} as const;
-
-export interface WorkspaceUpdateResponseDtoOutput {
-  publicId: string;
-  name: string;
-  slug: string;
-  /** @nullable */
-  description: string | null;
-  plan: WorkspaceUpdateResponseDtoOutputPlan;
-  /** @nullable */
-  showEmailsToMembers: boolean | null;
-  /** @nullable */
-  weekStartDay: number | null;
-}
-
-export interface WorkspaceDeleteResponseDtoOutput {
-  success: boolean;
 }
 
 export interface WorkspaceSlugExistsResponseDtoOutput {
@@ -2306,6 +2125,14 @@ export type CheckSlugAvailabilityParams = {
   workspacePublicId?: string;
 };
 
+export type GetWorkspaceMembersParams = {
+  /**
+   * Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.
+   * @minLength 12
+   */
+  boardPublicId?: string;
+};
+
 export type SearchWorkspaceParams = {
   /**
    * Words to search for in board names and card titles and descriptions. Also matches the start of words, part of a title, a near spelling, or a ticket ID like KAN-12.
@@ -2468,17 +2295,17 @@ export const useUploadAttachment = <TError = ApiError,
       return useMutation(getUploadAttachmentMutationOptions(options), queryClient);
     }
 
-export type generateAttachmentUploadUrlResponse201 = {
+export type generateAttachmentUploadUrlResponse200 = {
   data: UploadUrlResponseDtoOutput
-  status: 201
+  status: 200
 }
 
 export type generateAttachmentUploadUrlResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type generateAttachmentUploadUrlResponseSuccess = (generateAttachmentUploadUrlResponse201) & {
+export type generateAttachmentUploadUrlResponseSuccess = (generateAttachmentUploadUrlResponse200) & {
   headers: Headers;
 };
 export type generateAttachmentUploadUrlResponseError = (generateAttachmentUploadUrlResponseDefault) & {
@@ -2678,17 +2505,17 @@ export const useConfirmAttachment = <TError = ApiError,
       return useMutation(getConfirmAttachmentMutationOptions(options), queryClient);
     }
 
-export type deleteAttachmentResponse200 = {
-  data: DeleteAttachmentResponseDtoOutput
-  status: 200
+export type deleteAttachmentResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteAttachmentResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteAttachmentResponseSuccess = (deleteAttachmentResponse200) & {
+export type deleteAttachmentResponseSuccess = (deleteAttachmentResponse204) & {
   headers: Headers;
 };
 export type deleteAttachmentResponseError = (deleteAttachmentResponseDefault) & {
@@ -2903,7 +2730,7 @@ export function useGetBoards<TData = Awaited<ReturnType<typeof getBoards>>, TErr
 
 
 export type createBoardResponse201 = {
-  data: BoardCreateResponseDtoOutput
+  data: BoardSummaryDtoOutput
   status: 201
 }
 
@@ -3150,7 +2977,7 @@ export function useGetBoard<TData = Awaited<ReturnType<typeof getBoard>>, TError
 
 
 export type updateBoardResponse200 = {
-  data: BoardUpdateResponseDtoOutput
+  data: BoardSummaryDtoOutput
   status: 200
 }
 
@@ -3254,17 +3081,17 @@ export const useUpdateBoard = <TError = ApiError,
       return useMutation(getUpdateBoardMutationOptions(options), queryClient);
     }
 
-export type deleteBoardResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type deleteBoardResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteBoardResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteBoardResponseSuccess = (deleteBoardResponse200) & {
+export type deleteBoardResponseSuccess = (deleteBoardResponse204) & {
   headers: Headers;
 };
 export type deleteBoardResponseError = (deleteBoardResponseDefault) & {
@@ -3478,17 +3305,17 @@ export function useGetArchivedCards<TData = Awaited<ReturnType<typeof getArchive
 
 
 
-export type moveBoardResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type moveBoardResponse204 = {
+  data: void
+  status: 204
 }
 
 export type moveBoardResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type moveBoardResponseSuccess = (moveBoardResponse201) & {
+export type moveBoardResponseSuccess = (moveBoardResponse204) & {
   headers: Headers;
 };
 export type moveBoardResponseError = (moveBoardResponseDefault) & {
@@ -3985,7 +3812,7 @@ export function useGetBoardMembers<TData = Awaited<ReturnType<typeof getBoardMem
 
 
 export type addBoardMemberResponse201 = {
-  data: BoardMemberRoleResultDtoOutput
+  data: BoardMemberDtoOutput
   status: 201
 }
 
@@ -4090,7 +3917,7 @@ export const useAddBoardMember = <TError = ApiError,
     }
 
 export type updateBoardMemberRoleResponse200 = {
-  data: BoardMemberRoleResultDtoOutput
+  data: BoardMemberDtoOutput
   status: 200
 }
 
@@ -4196,17 +4023,17 @@ export const useUpdateBoardMemberRole = <TError = ApiError,
       return useMutation(getUpdateBoardMemberRoleMutationOptions(options), queryClient);
     }
 
-export type removeBoardMemberResponse200 = {
-  data: BoardMemberRemoveResponseDtoOutput
-  status: 200
+export type removeBoardMemberResponse204 = {
+  data: void
+  status: 204
 }
 
 export type removeBoardMemberResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type removeBoardMemberResponseSuccess = (removeBoardMemberResponse200) & {
+export type removeBoardMemberResponseSuccess = (removeBoardMemberResponse204) & {
   headers: Headers;
 };
 export type removeBoardMemberResponseError = (removeBoardMemberResponseDefault) & {
@@ -4289,7 +4116,7 @@ export const useRemoveBoardMember = <TError = ApiError,
     }
 
 export type createCardResponse201 = {
-  data: PublicIdResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 201
 }
 
@@ -4393,7 +4220,7 @@ export const useCreateCard = <TError = ApiError,
     }
 
 export type updateCardResponse200 = {
-  data: CardUpdateResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 200
 }
 
@@ -4497,17 +4324,17 @@ export const useUpdateCard = <TError = ApiError,
       return useMutation(getUpdateCardMutationOptions(options), queryClient);
     }
 
-export type deleteCardResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type deleteCardResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteCardResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteCardResponseSuccess = (deleteCardResponse200) & {
+export type deleteCardResponseSuccess = (deleteCardResponse204) & {
   headers: Headers;
 };
 export type deleteCardResponseError = (deleteCardResponseDefault) & {
@@ -4706,17 +4533,17 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
 
 
 
-export type archiveCardResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type archiveCardResponse200 = {
+  data: CardDetailDtoOutput
+  status: 200
 }
 
 export type archiveCardResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type archiveCardResponseSuccess = (archiveCardResponse201) & {
+export type archiveCardResponseSuccess = (archiveCardResponse200) & {
   headers: Headers;
 };
 export type archiveCardResponseError = (archiveCardResponseDefault) & {
@@ -4796,17 +4623,17 @@ export const useArchiveCard = <TError = ApiError,
       return useMutation(getArchiveCardMutationOptions(options), queryClient);
     }
 
-export type unarchiveCardResponse201 = {
-  data: UnarchiveCardResponseDtoOutput
-  status: 201
+export type unarchiveCardResponse200 = {
+  data: CardDetailDtoOutput
+  status: 200
 }
 
 export type unarchiveCardResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type unarchiveCardResponseSuccess = (unarchiveCardResponse201) & {
+export type unarchiveCardResponseSuccess = (unarchiveCardResponse200) & {
   headers: Headers;
 };
 export type unarchiveCardResponseError = (unarchiveCardResponseDefault) & {
@@ -4887,7 +4714,7 @@ export const useUnarchiveCard = <TError = ApiError,
     }
 
 export type duplicateCardResponse201 = {
-  data: PublicIdResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 201
 }
 
@@ -4992,7 +4819,7 @@ export const useDuplicateCard = <TError = ApiError,
     }
 
 export type addCardCommentResponse201 = {
-  data: CommentResponseDtoOutput
+  data: CommentDetailResponseDtoOutput
   status: 201
 }
 
@@ -5224,7 +5051,7 @@ export function useGetCardComment<TData = Awaited<ReturnType<typeof getCardComme
 
 
 export type updateCardCommentResponse200 = {
-  data: CommentResponseDtoOutput
+  data: CommentDetailResponseDtoOutput
   status: 200
 }
 
@@ -5330,17 +5157,17 @@ export const useUpdateCardComment = <TError = ApiError,
       return useMutation(getUpdateCardCommentMutationOptions(options), queryClient);
     }
 
-export type deleteCardCommentResponse200 = {
-  data: PublicIdResponseDtoOutput
-  status: 200
+export type deleteCardCommentResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteCardCommentResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteCardCommentResponseSuccess = (deleteCardCommentResponse200) & {
+export type deleteCardCommentResponseSuccess = (deleteCardCommentResponse204) & {
   headers: Headers;
 };
 export type deleteCardCommentResponseError = (deleteCardCommentResponseDefault) & {
@@ -5422,17 +5249,17 @@ export const useDeleteCardComment = <TError = ApiError,
       return useMutation(getDeleteCardCommentMutationOptions(options), queryClient);
     }
 
-export type addCardLabelResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type addCardLabelResponse204 = {
+  data: void
+  status: 204
 }
 
 export type addCardLabelResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type addCardLabelResponseSuccess = (addCardLabelResponse200) & {
+export type addCardLabelResponseSuccess = (addCardLabelResponse204) & {
   headers: Headers;
 };
 export type addCardLabelResponseError = (addCardLabelResponseDefault) & {
@@ -5518,17 +5345,17 @@ export const useAddCardLabel = <TError = ApiError,
       return useMutation(getAddCardLabelMutationOptions(options), queryClient);
     }
 
-export type removeCardLabelResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type removeCardLabelResponse204 = {
+  data: void
+  status: 204
 }
 
 export type removeCardLabelResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type removeCardLabelResponseSuccess = (removeCardLabelResponse200) & {
+export type removeCardLabelResponseSuccess = (removeCardLabelResponse204) & {
   headers: Headers;
 };
 export type removeCardLabelResponseError = (removeCardLabelResponseDefault) & {
@@ -5614,17 +5441,17 @@ export const useRemoveCardLabel = <TError = ApiError,
       return useMutation(getRemoveCardLabelMutationOptions(options), queryClient);
     }
 
-export type addCardMemberResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type addCardMemberResponse204 = {
+  data: void
+  status: 204
 }
 
 export type addCardMemberResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type addCardMemberResponseSuccess = (addCardMemberResponse200) & {
+export type addCardMemberResponseSuccess = (addCardMemberResponse204) & {
   headers: Headers;
 };
 export type addCardMemberResponseError = (addCardMemberResponseDefault) & {
@@ -5710,17 +5537,17 @@ export const useAddCardMember = <TError = ApiError,
       return useMutation(getAddCardMemberMutationOptions(options), queryClient);
     }
 
-export type removeCardMemberResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type removeCardMemberResponse204 = {
+  data: void
+  status: 204
 }
 
 export type removeCardMemberResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type removeCardMemberResponseSuccess = (removeCardMemberResponse200) & {
+export type removeCardMemberResponseSuccess = (removeCardMemberResponse204) & {
   headers: Headers;
 };
 export type removeCardMemberResponseError = (removeCardMemberResponseDefault) & {
@@ -6060,7 +5887,7 @@ export function useGetChecklist<TData = Awaited<ReturnType<typeof getChecklist>>
 
 
 export type updateChecklistResponse200 = {
-  data: ChecklistResponseDtoOutput
+  data: ChecklistDetailResponseDtoOutput
   status: 200
 }
 
@@ -6164,17 +5991,17 @@ export const useUpdateChecklist = <TError = ApiError,
       return useMutation(getUpdateChecklistMutationOptions(options), queryClient);
     }
 
-export type deleteChecklistResponse200 = {
-  data: DeleteChecklistResponseDtoOutput
-  status: 200
+export type deleteChecklistResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteChecklistResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteChecklistResponseSuccess = (deleteChecklistResponse200) & {
+export type deleteChecklistResponseSuccess = (deleteChecklistResponse204) & {
   headers: Headers;
 };
 export type deleteChecklistResponseError = (deleteChecklistResponseDefault) & {
@@ -6464,17 +6291,17 @@ export const useUpdateChecklistItem = <TError = ApiError,
       return useMutation(getUpdateChecklistItemMutationOptions(options), queryClient);
     }
 
-export type deleteChecklistItemResponse200 = {
-  data: DeleteChecklistResponseDtoOutput
-  status: 200
+export type deleteChecklistItemResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteChecklistItemResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteChecklistItemResponseSuccess = (deleteChecklistItemResponse200) & {
+export type deleteChecklistItemResponseSuccess = (deleteChecklistItemResponse204) & {
   headers: Headers;
 };
 export type deleteChecklistItemResponseError = (deleteChecklistItemResponseDefault) & {
@@ -6555,7 +6382,7 @@ export const useDeleteChecklistItem = <TError = ApiError,
     }
 
 export type createChecklistResponse201 = {
-  data: ChecklistResponseDtoOutput
+  data: ChecklistDetailResponseDtoOutput
   status: 201
 }
 
@@ -7328,17 +7155,17 @@ export function useGetIntegrationProviders<TData = Awaited<ReturnType<typeof get
 
 
 
-export type disconnectIntegrationResponse201 = {
-  data: EmptyResponseDtoOutput
-  status: 201
+export type disconnectIntegrationResponse204 = {
+  data: void
+  status: 204
 }
 
 export type disconnectIntegrationResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type disconnectIntegrationResponseSuccess = (disconnectIntegrationResponse201) & {
+export type disconnectIntegrationResponseSuccess = (disconnectIntegrationResponse204) & {
   headers: Headers;
 };
 export type disconnectIntegrationResponseError = (disconnectIntegrationResponseDefault) & {
@@ -7558,17 +7385,17 @@ export function useGetIntegrationAuthorizationUrl<TData = Awaited<ReturnType<typ
 
 
 
-export type saveGitHubTokenResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type saveGitHubTokenResponse204 = {
+  data: void
+  status: 204
 }
 
 export type saveGitHubTokenResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type saveGitHubTokenResponseSuccess = (saveGitHubTokenResponse201) & {
+export type saveGitHubTokenResponseSuccess = (saveGitHubTokenResponse204) & {
   headers: Headers;
 };
 export type saveGitHubTokenResponseError = (saveGitHubTokenResponseDefault) & {
@@ -7662,17 +7489,17 @@ export const useSaveGitHubToken = <TError = ApiError,
       return useMutation(getSaveGitHubTokenMutationOptions(options), queryClient);
     }
 
-export type saveTrelloTokenResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type saveTrelloTokenResponse204 = {
+  data: void
+  status: 204
 }
 
 export type saveTrelloTokenResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type saveTrelloTokenResponseSuccess = (saveTrelloTokenResponse201) & {
+export type saveTrelloTokenResponseSuccess = (saveTrelloTokenResponse204) & {
   headers: Headers;
 };
 export type saveTrelloTokenResponseError = (saveTrelloTokenResponseDefault) & {
@@ -7766,17 +7593,17 @@ export const useSaveTrelloToken = <TError = ApiError,
       return useMutation(getSaveTrelloTokenMutationOptions(options), queryClient);
     }
 
-export type disconnectGitHubResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type disconnectGitHubResponse204 = {
+  data: void
+  status: 204
 }
 
 export type disconnectGitHubResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type disconnectGitHubResponseSuccess = (disconnectGitHubResponse200) & {
+export type disconnectGitHubResponseSuccess = (disconnectGitHubResponse204) & {
   headers: Headers;
 };
 export type disconnectGitHubResponseError = (disconnectGitHubResponseDefault) & {
@@ -8304,17 +8131,17 @@ export const useUpdateBoardLabel = <TError = ApiError,
       return useMutation(getUpdateBoardLabelMutationOptions(options), queryClient);
     }
 
-export type deleteBoardLabelResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type deleteBoardLabelResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteBoardLabelResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteBoardLabelResponseSuccess = (deleteBoardLabelResponse200) & {
+export type deleteBoardLabelResponseSuccess = (deleteBoardLabelResponse204) & {
   headers: Headers;
 };
 export type deleteBoardLabelResponseError = (deleteBoardLabelResponseDefault) & {
@@ -8618,17 +8445,17 @@ export const useUpdateLabel = <TError = ApiError,
       return useMutation(getUpdateLabelMutationOptions(options), queryClient);
     }
 
-export type deleteLabelResponse200 = {
-  data: DeleteLabelResponseDtoOutput
-  status: 200
+export type deleteLabelResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteLabelResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteLabelResponseSuccess = (deleteLabelResponse200) & {
+export type deleteLabelResponseSuccess = (deleteLabelResponse204) & {
   headers: Headers;
 };
 export type deleteLabelResponseError = (deleteLabelResponseDefault) & {
@@ -8813,7 +8640,7 @@ export const useCreateLabel = <TError = ApiError,
     }
 
 export type createListResponse201 = {
-  data: ListResponseDtoOutput
+  data: ListDetailResponseDtoOutput
   status: 201
 }
 
@@ -9035,17 +8862,17 @@ export function useGetList<TData = Awaited<ReturnType<typeof getList>>, TError =
 
 
 
-export type deleteListResponse200 = {
-  data: DeleteListResponseDtoOutput
-  status: 200
+export type deleteListResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteListResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteListResponseSuccess = (deleteListResponse200) & {
+export type deleteListResponseSuccess = (deleteListResponse204) & {
   headers: Headers;
 };
 export type deleteListResponseError = (deleteListResponseDefault) & {
@@ -9126,7 +8953,7 @@ export const useDeleteList = <TError = ApiError,
     }
 
 export type updateListResponse200 = {
-  data: ListResponseDtoOutput
+  data: ListDetailResponseDtoOutput
   status: 200
 }
 
@@ -9335,17 +9162,17 @@ export const useInviteMember = <TError = ApiError,
       return useMutation(getInviteMemberMutationOptions(options), queryClient);
     }
 
-export type deleteMemberResponse200 = {
-  data: DeleteMemberResponseDtoOutput
-  status: 200
+export type deleteMemberResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteMemberResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteMemberResponseSuccess = (deleteMemberResponse200) & {
+export type deleteMemberResponseSuccess = (deleteMemberResponse204) & {
   headers: Headers;
 };
 export type deleteMemberResponseError = (deleteMemberResponseDefault) & {
@@ -9428,7 +9255,7 @@ export const useDeleteMember = <TError = ApiError,
     }
 
 export type updateMemberRoleResponse200 = {
-  data: UpdateMemberRoleResponseDtoOutput
+  data: WorkspaceMemberDetailDtoOutput
   status: 200
 }
 
@@ -9743,17 +9570,17 @@ export const useCreateInviteLink = <TError = ApiError,
       return useMutation(getCreateInviteLinkMutationOptions(options), queryClient);
     }
 
-export type deactivateInviteLinkResponse200 = {
-  data: DeactivateInviteLinkResponseDtoOutput
-  status: 200
+export type deactivateInviteLinkResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deactivateInviteLinkResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deactivateInviteLinkResponseSuccess = (deactivateInviteLinkResponse200) & {
+export type deactivateInviteLinkResponseSuccess = (deactivateInviteLinkResponse204) & {
   headers: Headers;
 };
 export type deactivateInviteLinkResponseError = (deactivateInviteLinkResponseDefault) & {
@@ -10302,17 +10129,17 @@ export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMem
 
 
 
-export type grantPermissionResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type grantPermissionResponse204 = {
+  data: void
+  status: 204
 }
 
 export type grantPermissionResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type grantPermissionResponseSuccess = (grantPermissionResponse200) & {
+export type grantPermissionResponseSuccess = (grantPermissionResponse204) & {
   headers: Headers;
 };
 export type grantPermissionResponseError = (grantPermissionResponseDefault) & {
@@ -10409,17 +10236,17 @@ export const useGrantPermission = <TError = ApiError,
       return useMutation(getGrantPermissionMutationOptions(options), queryClient);
     }
 
-export type revokePermissionResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type revokePermissionResponse204 = {
+  data: void
+  status: 204
 }
 
 export type revokePermissionResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type revokePermissionResponseSuccess = (revokePermissionResponse200) & {
+export type revokePermissionResponseSuccess = (revokePermissionResponse204) & {
   headers: Headers;
 };
 export type revokePermissionResponseError = (revokePermissionResponseDefault) & {
@@ -10516,17 +10343,17 @@ export const useRevokePermission = <TError = ApiError,
       return useMutation(getRevokePermissionMutationOptions(options), queryClient);
     }
 
-export type resetMemberPermissionsResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type resetMemberPermissionsResponse204 = {
+  data: void
+  status: 204
 }
 
 export type resetMemberPermissionsResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type resetMemberPermissionsResponseSuccess = (resetMemberPermissionsResponse200) & {
+export type resetMemberPermissionsResponseSuccess = (resetMemberPermissionsResponse204) & {
   headers: Headers;
 };
 export type resetMemberPermissionsResponseError = (resetMemberPermissionsResponseDefault) & {
@@ -10608,17 +10435,17 @@ export const useResetMemberPermissions = <TError = ApiError,
       return useMutation(getResetMemberPermissionsMutationOptions(options), queryClient);
     }
 
-export type resetWorkspaceMemberPermissionsResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type resetWorkspaceMemberPermissionsResponse204 = {
+  data: void
+  status: 204
 }
 
 export type resetWorkspaceMemberPermissionsResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type resetWorkspaceMemberPermissionsResponseSuccess = (resetWorkspaceMemberPermissionsResponse200) & {
+export type resetWorkspaceMemberPermissionsResponseSuccess = (resetWorkspaceMemberPermissionsResponse204) & {
   headers: Headers;
 };
 export type resetWorkspaceMemberPermissionsResponseError = (resetWorkspaceMemberPermissionsResponseDefault) & {
@@ -11063,17 +10890,17 @@ export function useGetRolePermissions<TData = Awaited<ReturnType<typeof getRoleP
 
 
 
-export type grantRolePermissionResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type grantRolePermissionResponse204 = {
+  data: void
+  status: 204
 }
 
 export type grantRolePermissionResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type grantRolePermissionResponseSuccess = (grantRolePermissionResponse200) & {
+export type grantRolePermissionResponseSuccess = (grantRolePermissionResponse204) & {
   headers: Headers;
 };
 export type grantRolePermissionResponseError = (grantRolePermissionResponseDefault) & {
@@ -11170,17 +10997,17 @@ export const useGrantRolePermission = <TError = ApiError,
       return useMutation(getGrantRolePermissionMutationOptions(options), queryClient);
     }
 
-export type revokeRolePermissionResponse200 = {
-  data: SuccessResponseDtoOutput
-  status: 200
+export type revokeRolePermissionResponse204 = {
+  data: void
+  status: 204
 }
 
 export type revokeRolePermissionResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type revokeRolePermissionResponseSuccess = (revokeRolePermissionResponse200) & {
+export type revokeRolePermissionResponseSuccess = (revokeRolePermissionResponse204) & {
   headers: Headers;
 };
 export type revokeRolePermissionResponseError = (revokeRolePermissionResponseDefault) & {
@@ -11397,7 +11224,7 @@ export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError =
 
 
 export type updateUserResponse200 = {
-  data: UpdateUserResponseDtoOutput
+  data: UserResponseDtoOutput
   status: 200
 }
 
@@ -11500,17 +11327,17 @@ export const useUpdateUser = <TError = ApiError,
       return useMutation(getUpdateUserMutationOptions(options), queryClient);
     }
 
-export type setPasswordResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type setPasswordResponse204 = {
+  data: void
+  status: 204
 }
 
 export type setPasswordResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type setPasswordResponseSuccess = (setPasswordResponse201) & {
+export type setPasswordResponseSuccess = (setPasswordResponse204) & {
   headers: Headers;
 };
 export type setPasswordResponseError = (setPasswordResponseDefault) & {
@@ -11604,17 +11431,17 @@ export const useSetPassword = <TError = ApiError,
       return useMutation(getSetPasswordMutationOptions(options), queryClient);
     }
 
-export type uploadAvatarResponse201 = {
-  data: SuccessResponseDtoOutput
-  status: 201
+export type uploadAvatarResponse204 = {
+  data: void
+  status: 204
 }
 
 export type uploadAvatarResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type uploadAvatarResponseSuccess = (uploadAvatarResponse201) & {
+export type uploadAvatarResponseSuccess = (uploadAvatarResponse204) & {
   headers: Headers;
 };
 export type uploadAvatarResponseError = (uploadAvatarResponseDefault) & {
@@ -12166,17 +11993,17 @@ export const useUpdateWebhook = <TError = ApiError,
       return useMutation(getUpdateWebhookMutationOptions(options), queryClient);
     }
 
-export type deleteWebhookResponse200 = {
-  data: DeleteWebhookResponseDtoOutput
-  status: 200
+export type deleteWebhookResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteWebhookResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteWebhookResponseSuccess = (deleteWebhookResponse200) & {
+export type deleteWebhookResponseSuccess = (deleteWebhookResponse204) & {
   headers: Headers;
 };
 export type deleteWebhookResponseError = (deleteWebhookResponseDefault) & {
@@ -12258,17 +12085,17 @@ export const useDeleteWebhook = <TError = ApiError,
       return useMutation(getDeleteWebhookMutationOptions(options), queryClient);
     }
 
-export type testWebhookResponse201 = {
+export type testWebhookResponse200 = {
   data: TestWebhookResponseDtoOutput
-  status: 201
+  status: 200
 }
 
 export type testWebhookResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type testWebhookResponseSuccess = (testWebhookResponse201) & {
+export type testWebhookResponseSuccess = (testWebhookResponse200) & {
   headers: Headers;
 };
 export type testWebhookResponseError = (testWebhookResponseDefault) & {
@@ -12470,7 +12297,7 @@ export function useGetWorkspaces<TData = Awaited<ReturnType<typeof getWorkspaces
 
 
 export type createWorkspaceResponse201 = {
-  data: WorkspaceCreateResponseDtoOutput
+  data: WorkspaceSummaryDtoOutput
   status: 201
 }
 
@@ -13057,7 +12884,7 @@ export function useGetWorkspace<TData = Awaited<ReturnType<typeof getWorkspace>>
 
 
 export type updateWorkspaceResponse200 = {
-  data: WorkspaceUpdateResponseDtoOutput
+  data: WorkspaceSummaryDtoOutput
   status: 200
 }
 
@@ -13161,17 +12988,17 @@ export const useUpdateWorkspace = <TError = ApiError,
       return useMutation(getUpdateWorkspaceMutationOptions(options), queryClient);
     }
 
-export type deleteWorkspaceResponse200 = {
-  data: WorkspaceDeleteResponseDtoOutput
-  status: 200
+export type deleteWorkspaceResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteWorkspaceResponseDefault = {
   data: ApiError
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type deleteWorkspaceResponseSuccess = (deleteWorkspaceResponse200) & {
+export type deleteWorkspaceResponseSuccess = (deleteWorkspaceResponse204) & {
   headers: Headers;
 };
 export type deleteWorkspaceResponseError = (deleteWorkspaceResponseDefault) & {
@@ -13252,203 +13079,123 @@ export const useDeleteWorkspace = <TError = ApiError,
     }
 
 export type getWorkspaceSubscriptionsResponse200 = {
-  data: WorkspaceSubscriptionListResponseDtoOutput;
-  status: 200;
-};
+  data: WorkspaceSubscriptionListResponseDtoOutput
+  status: 200
+}
 
 export type getWorkspaceSubscriptionsResponseDefault = {
-  data: ApiError;
-  status: Exclude<HTTPStatusCodes, 200>;
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getWorkspaceSubscriptionsResponseSuccess = (getWorkspaceSubscriptionsResponse200) & {
+  headers: Headers;
+};
+export type getWorkspaceSubscriptionsResponseError = (getWorkspaceSubscriptionsResponseDefault) & {
+  headers: Headers;
 };
 
-export type getWorkspaceSubscriptionsResponseSuccess =
-  getWorkspaceSubscriptionsResponse200 & {
-    headers: Headers;
-  };
-export type getWorkspaceSubscriptionsResponseError =
-  getWorkspaceSubscriptionsResponseDefault & {
-    headers: Headers;
-  };
+export const getGetWorkspaceSubscriptionsUrl = (workspacePublicId: string,) => {
 
-export const getGetWorkspaceSubscriptionsUrl = (workspacePublicId: string) => {
-  return `/workspaces/${workspacePublicId}/subscriptions`;
-};
+
+
+
+  return `/workspaces/${workspacePublicId}/subscriptions`
+}
 
 /**
  * @summary List a workspace's billing subscriptions
  */
-export const getWorkspaceSubscriptions = async (
-  workspacePublicId: string,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceSubscriptionsResponseSuccess> => {
-  return customFetch<getWorkspaceSubscriptionsResponseSuccess>(
-    getGetWorkspaceSubscriptionsUrl(workspacePublicId),
-    {
-      credentials: "include",
-      ...options,
-      method: "GET",
-    },
-  );
-};
+export const getWorkspaceSubscriptions = async (workspacePublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceSubscriptionsResponseSuccess> => {
 
-export const getGetWorkspaceSubscriptionsQueryKey = (
-  workspacePublicId: string,
+  return customFetch<getWorkspaceSubscriptionsResponseSuccess>(getGetWorkspaceSubscriptionsUrl(workspacePublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspaceSubscriptionsQueryKey = (workspacePublicId: string,) => {
+    return [
+    `/workspaces/${workspacePublicId}/subscriptions`
+    ] as const;
+    }
+
+
+export const getGetWorkspaceSubscriptionsQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
-  return [`/workspaces/${workspacePublicId}/subscriptions`] as const;
-};
 
-export const getGetWorkspaceSubscriptionsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ??
-    getGetWorkspaceSubscriptionsQueryKey(workspacePublicId);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceSubscriptionsQueryKey(workspacePublicId);
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-  > = ({ signal }) =>
-    getWorkspaceSubscriptions(workspacePublicId, { signal, ...requestOptions });
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: workspacePublicId !== null && workspacePublicId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetWorkspaceSubscriptionsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
->;
-export type GetWorkspaceSubscriptionsQueryError = ApiError;
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>> = ({ signal }) => getWorkspaceSubscriptions(workspacePublicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspacePublicId !== null && workspacePublicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkspaceSubscriptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>>
+export type GetWorkspaceSubscriptionsQueryError = ApiError
+
 
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
           TError,
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
           TError,
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getGetWorkspaceSubscriptionsQueryOptions(
-    workspacePublicId,
-    options,
-  );
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  const queryOptions = getGetWorkspaceSubscriptionsQueryOptions(workspacePublicId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
 
 export type getWorkspaceMembersResponse200 = {
   data: WorkspaceMemberListResponseDtoOutput
@@ -13467,20 +13214,29 @@ export type getWorkspaceMembersResponseError = (getWorkspaceMembersResponseDefau
   headers: Headers;
 };
 
-export const getGetWorkspaceMembersUrl = (workspacePublicId: string,) => {
+export const getGetWorkspaceMembersUrl = (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/workspaces/${workspacePublicId}/members`
+  return stringifiedParams.length > 0 ? `/workspaces/${workspacePublicId}/members?${stringifiedParams}` : `/workspaces/${workspacePublicId}/members`
 }
 
 /**
  * @summary List a workspace's members
  */
-export const getWorkspaceMembers = async (workspacePublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceMembersResponseSuccess> => {
+export const getWorkspaceMembers = async (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceMembersResponseSuccess> => {
 
-  return customFetch<getWorkspaceMembersResponseSuccess>(getGetWorkspaceMembersUrl(workspacePublicId),
+  return customFetch<getWorkspaceMembersResponseSuccess>(getGetWorkspaceMembersUrl(workspacePublicId,params),
   {
       credentials: 'include',
     ...options,
@@ -13494,23 +13250,25 @@ export const getWorkspaceMembers = async (workspacePublicId: string, options?: P
 
 
 
-export const getGetWorkspaceMembersQueryKey = (workspacePublicId: string,) => {
+export const getGetWorkspaceMembersQueryKey = (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams,) => {
     return [
-    `/workspaces/${workspacePublicId}/members`
+    `/workspaces/${workspacePublicId}/members`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetWorkspaceMembersQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetWorkspaceMembersQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceMembersQueryKey(workspacePublicId);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceMembersQueryKey(workspacePublicId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceMembers>>> = ({ signal }) => getWorkspaceMembers(workspacePublicId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceMembers>>> = ({ signal }) => getWorkspaceMembers(workspacePublicId,params, { signal, ...requestOptions });
 
 
 
@@ -13525,7 +13283,8 @@ export type GetWorkspaceMembersQueryError = ApiError
 
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
+ workspacePublicId: string,
+    params: undefined |  GetWorkspaceMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceMembers>>,
           TError,
@@ -13536,7 +13295,8 @@ export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWork
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceMembers>>,
           TError,
@@ -13547,16 +13307,18 @@ export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWork
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetWorkspaceMembersQueryOptions(workspacePublicId,options)
+  const queryOptions = getGetWorkspaceMembersQueryOptions(workspacePublicId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

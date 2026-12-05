@@ -20,6 +20,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CheckSlugAvailabilityQueryDto,
   CheckSlugAvailabilityResponseDto,
@@ -27,14 +28,13 @@ import {
   SearchQueryDto,
   SearchResponseDto,
   UpdateWorkspaceDto,
-  WorkspaceCreateResponseDto,
-  WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
   WorkspaceListResponseDto,
   WorkspaceMemberListResponseDto,
+  WorkspaceMembersQueryDto,
   WorkspaceSlugExistsResponseDto,
   WorkspaceSubscriptionListResponseDto,
-  WorkspaceUpdateResponseDto,
+  WorkspaceSummaryDto,
   WorkspaceWithBoardsResponseDto,
 } from "./dto/workspace.dto.js";
 import { WorkspaceService } from "./workspace.service.js";
@@ -139,11 +139,13 @@ export class WorkspaceController {
   async members(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
+    @Query() query: WorkspaceMembersQueryDto,
   ): Promise<WorkspaceMemberListResponseDto> {
     return {
       results: await this.workspaceService.members({
         workspacePublicId,
         userId: user.id,
+        ...query,
       }),
     };
   }
@@ -172,11 +174,11 @@ export class WorkspaceController {
     operationId: "createWorkspace",
     summary: "Create a workspace",
   })
-  @ZodResponse({ status: 201, type: WorkspaceCreateResponseDto })
+  @ZodResponse({ status: 201, type: WorkspaceSummaryDto })
   async create(
     @CurrentUser() user: User,
     @Body() input: CreateWorkspaceDto,
-  ): Promise<WorkspaceCreateResponseDto> {
+  ): Promise<WorkspaceSummaryDto> {
     return this.workspaceService.create({
       name: input.name,
       description: input.description,
@@ -192,12 +194,12 @@ export class WorkspaceController {
     summary: "Update a workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ZodResponse({ status: 200, type: WorkspaceUpdateResponseDto })
+  @ZodResponse({ status: 200, type: WorkspaceSummaryDto })
   async update(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Body() input: UpdateWorkspaceDto,
-  ): Promise<WorkspaceUpdateResponseDto> {
+  ): Promise<WorkspaceSummaryDto> {
     return this.workspaceService.update({
       workspacePublicId,
       userId: user.id,
@@ -215,12 +217,12 @@ export class WorkspaceController {
     summary: "Delete a workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ZodResponse({ status: 200, type: WorkspaceDeleteResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
-  ): Promise<WorkspaceDeleteResponseDto> {
-    return this.workspaceService.delete({
+  ): Promise<void> {
+    await this.workspaceService.delete({
       workspacePublicId,
       userId: user.id,
     });
