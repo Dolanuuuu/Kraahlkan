@@ -93,7 +93,7 @@ export class BoardListResponseDto extends createZodDto(
 export const BoardDetailQuerySchema = z.object({
   ...boardFilterQuery,
   type: z.enum(["regular", "template"]).optional(),
-  cardView: z.enum(["full", "summary"]).default("full"),
+  cardView: z.enum(["full", "summary"]).default("summary"),
 });
 
 export class BoardDetailQueryDto extends createZodDto(BoardDetailQuerySchema) {}
@@ -186,7 +186,7 @@ export class BoardDetailDto extends createZodDto(BoardDetailSchema) {}
 
 export const ArchivedCardsQuerySchema = z.object({
   ...paginationQuery(50),
-  search: z
+  query: z
     .string()
     .max(200)
     .optional()
